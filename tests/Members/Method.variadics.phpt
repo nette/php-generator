@@ -30,7 +30,7 @@ test('Method::from detects variadic methods', function () {
 
 
 test('parameterless variadic method', function () {
-	$method = (new Method('variadic'))
+	$method = new Method('variadic')
 		->setVariadic()
 		->setBody('return 42;');
 
@@ -48,7 +48,7 @@ test('parameterless variadic method', function () {
 
 
 test('variadic method with one parameter', function () {
-	$method = (new Method('variadic'))
+	$method = new Method('variadic')
 		->setVariadic()
 		->setBody('return 42;');
 	$method->addParameter('foo');
@@ -67,7 +67,7 @@ test('variadic method with one parameter', function () {
 
 
 test('variadic method with multiple parameters', function () {
-	$method = (new Method('variadic'))
+	$method = new Method('variadic')
 		->setVariadic()
 		->setBody('return 42;');
 	$method->addParameter('foo');
@@ -88,7 +88,7 @@ test('variadic method with multiple parameters', function () {
 
 
 test('variadic method with typehinted parameter', function () {
-	$method = (new Method('variadic'))
+	$method = new Method('variadic')
 		->setVariadic()
 		->setBody('return 42;');
 	$method->addParameter('foo')->setType('array');
@@ -107,7 +107,7 @@ test('variadic method with typehinted parameter', function () {
 
 
 test('variadic method with typehinted by-reference parameter', function () {
-	$method = (new Method('variadic'))
+	$method = new Method('variadic')
 		->setVariadic()
 		->setBody('return 42;');
 	$method->addParameter('foo')->setType('array')->setReference();

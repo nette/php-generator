@@ -158,7 +158,7 @@ final class ClassType extends ClassLike
 	 */
 	public function inheritProperty(string $name, bool $returnIfExists = false): Property
 	{
-		return (new ClassManipulator($this))->inheritProperty($name, $returnIfExists);
+		return new ClassManipulator($this)->inheritProperty($name, $returnIfExists);
 	}
 
 
@@ -167,7 +167,7 @@ final class ClassType extends ClassLike
 	 */
 	public function inheritMethod(string $name, bool $returnIfExists = false): Method
 	{
-		return (new ClassManipulator($this))->inheritMethod($name, $returnIfExists);
+		return new ClassManipulator($this)->inheritMethod($name, $returnIfExists);
 	}
 
 

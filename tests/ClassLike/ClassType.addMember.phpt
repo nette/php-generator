@@ -7,7 +7,7 @@ require __DIR__ . '/../bootstrap.php';
 
 
 test('addMember adds different types of members', function () {
-	$class = (new ClassType('Example'))
+	$class = new ClassType('Example')
 		->addMember($method = new Nette\PhpGenerator\Method('getHandle'))
 		->addMember($property = new Nette\PhpGenerator\Property('handle'))
 		->addMember($const = new Nette\PhpGenerator\Constant('ROLE'))

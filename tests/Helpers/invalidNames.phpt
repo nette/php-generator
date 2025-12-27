@@ -38,22 +38,22 @@ Assert::exception(
 );
 
 Assert::exception(
-	fn() => (new Nette\PhpGenerator\PhpNamespace('Abc'))->addUse(''),
+	fn() => new Nette\PhpGenerator\PhpNamespace('Abc')->addUse(''),
 	Nette\InvalidArgumentException::class,
 );
 
 Assert::exception(
-	fn() => (new Nette\PhpGenerator\PhpNamespace('Abc'))->addUse('Foo', 'a b'),
+	fn() => new Nette\PhpGenerator\PhpNamespace('Abc')->addUse('Foo', 'a b'),
 	Nette\InvalidArgumentException::class,
 );
 
 Assert::exception(
-	fn() => (new Nette\PhpGenerator\PhpNamespace('Abc'))->addUse('true'),
+	fn() => new Nette\PhpGenerator\PhpNamespace('Abc')->addUse('true'),
 	Nette\InvalidArgumentException::class,
 );
 
 Assert::exception(
-	fn() => (new Nette\PhpGenerator\PhpNamespace('Abc'))->addUse('aaa', 'true'),
+	fn() => new Nette\PhpGenerator\PhpNamespace('Abc')->addUse('aaa', 'true'),
 	Nette\InvalidArgumentException::class,
 );
 
@@ -140,7 +140,7 @@ Assert::exception(
 );
 
 Assert::exception(
-	fn() => (new Nette\PhpGenerator\Property('foo'))->setType('a b'),
+	fn() => new Nette\PhpGenerator\Property('foo')->setType('a b'),
 	Nette\InvalidArgumentException::class,
 );
 
@@ -168,7 +168,7 @@ Assert::exception(
 );
 
 Assert::exception(
-	fn() => (new Nette\PhpGenerator\Parameter('foo'))->setType('a b'),
+	fn() => new Nette\PhpGenerator\Parameter('foo')->setType('a b'),
 	Nette\InvalidArgumentException::class,
 );
 
@@ -191,7 +191,7 @@ Assert::exception(
 );
 
 Assert::exception(
-	fn() => (new Nette\PhpGenerator\Method('foo'))->setReturnType('a b'),
+	fn() => new Nette\PhpGenerator\Method('foo')->setReturnType('a b'),
 	Nette\InvalidArgumentException::class,
 );
 

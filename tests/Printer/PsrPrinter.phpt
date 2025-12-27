@@ -8,7 +8,7 @@ require __DIR__ . '/../bootstrap.php';
 $printer = new PsrPrinter;
 
 
-$class = (new ClassType('Example'))
+$class = new ClassType('Example')
 	->setFinal()
 	->setExtends('ParentClass')
 	->addImplement('IExample')

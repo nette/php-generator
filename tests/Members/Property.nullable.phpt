@@ -11,7 +11,7 @@ require __DIR__ . '/../bootstrap.php';
 
 
 Assert::error(
-	fn() => (new Property('a'))->setNullable(),
+	fn() => new Property('a')->setNullable(),
 	E_USER_DEPRECATED,
 	'Calling setNullable() before setType() is deprecated, set the type first.',
 );

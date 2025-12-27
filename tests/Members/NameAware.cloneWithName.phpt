@@ -6,7 +6,7 @@ use Tester\Assert;
 require __DIR__ . '/../bootstrap.php';
 
 
-$class = (new ClassType('Example'))
+$class = new ClassType('Example')
 	->addMember($method = new Nette\PhpGenerator\Method('first'))
 	->addMember($property = new Nette\PhpGenerator\Property('first'))
 	->addMember($const = new Nette\PhpGenerator\Constant('FIRST'))

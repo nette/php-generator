@@ -7,12 +7,12 @@ require __DIR__ . '/../bootstrap.php';
 
 
 testException('adding class without name throws exception', function () {
-	(new PhpNamespace('Foo'))->add(new ClassType);
+	new PhpNamespace('Foo')->add(new ClassType);
 }, Nette\InvalidArgumentException::class, 'Class does not have a name.');
 
 
 test('adding classes preserves their original namespaces', function () {
-	$namespace = (new PhpNamespace('Foo'))
+	$namespace = new PhpNamespace('Foo')
 		->add($classA = new ClassType('A'))
 		->add($classB = new ClassType('B', new PhpNamespace('X')))
 		->add(new GlobalFunction('myFunc'));

@@ -7,7 +7,7 @@ require __DIR__ . '/../bootstrap.php';
 
 
 testException('validate() throws exception for readOnly without type', function () {
-	$param = (new PromotedParameter('foo'))
+	$param = new PromotedParameter('foo')
 		->setReadOnly();
 
 	$param->validate();
@@ -15,7 +15,7 @@ testException('validate() throws exception for readOnly without type', function 
 
 
 test('validate() passes for readOnly with type', function () {
-	$param = (new PromotedParameter('foo'))
+	$param = new PromotedParameter('foo')
 		->setType('string')
 		->setReadOnly();
 

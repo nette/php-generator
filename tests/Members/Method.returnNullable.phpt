@@ -11,11 +11,11 @@ require __DIR__ . '/../bootstrap.php';
 
 
 Assert::error(
-	fn() => (new Method('f'))->setReturnNullable(),
+	fn() => new Method('f')->setReturnNullable(),
 	E_USER_DEPRECATED,
 	'Calling setReturnNullable() before setReturnType() is deprecated, set the type first.',
 );
 
-$method = (new Method('f'))->setReturnType('int')->setReturnNullable();
+$method = new Method('f')->setReturnType('int')->setReturnNullable();
 Assert::true($method->isReturnNullable());
 Assert::same("function f(): ?int\n{\n}\n", (string) $method);

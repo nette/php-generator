@@ -32,7 +32,7 @@ Assert::same('float', $method->getParameters()['d']->getType());
 
 // generating methods with scalar type hints
 
-$method = (new Method('create'))
+$method = new Method('create')
 	->setBody('return null;');
 $method->addParameter('a')->setType(Type::String);
 $method->addParameter('b')->setType(Type::Bool);

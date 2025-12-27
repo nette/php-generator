@@ -109,7 +109,7 @@ final class EnumType extends ClassLike
 		if (!$overwrite && isset($this->cases[$name])) {
 			throw new Nette\InvalidStateException("Cannot add cases '$name', because it already exists.");
 		}
-		return $this->cases[$name] = (new EnumCase($name))
+		return $this->cases[$name] = new EnumCase($name)
 			->setValue($value);
 	}
 

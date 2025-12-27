@@ -1,9 +1,5 @@
 <?php declare(strict_types=1);
 
-/**
- * @phpVersion 8.4
- */
-
 use Nette\PhpGenerator\{ClassManipulator, ClassType};
 use Tester\Assert;
 

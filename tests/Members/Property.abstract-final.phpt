@@ -9,7 +9,7 @@ use Nette\PhpGenerator\ClassType;
 require __DIR__ . '/../bootstrap.php';
 
 
-$class = (new ClassType('Demo'))
+$class = new ClassType('Demo')
 	->setAbstract();
 
 $class->addProperty('first')

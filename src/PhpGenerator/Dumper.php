@@ -150,7 +150,7 @@ final class Dumper
 	{
 		if ($level > $this->maxDepth || in_array($var, $parents, true)) {
 			throw new Nette\InvalidStateException('Nesting level too deep or recursive dependency.');
-		} elseif ((new \ReflectionObject($var))->isAnonymous()) {
+		} elseif (new \ReflectionObject($var)->isAnonymous()) {
 			throw new Nette\InvalidStateException('Cannot dump an instance of an anonymous class.');
 		}
 
@@ -162,7 +162,7 @@ final class Dumper
 				throw new Nette\InvalidStateException("Cannot dump object of type $class in {$this->context->name} context.");
 			}
 
-			$var = (array) $var;
+			$var = get_mangled_object_vars($var);
 			return '(object) ' . $this->dumpArray($var, $parents, $level, $column + 10);
 
 		} elseif ($class === \DateTime::class || $class === \DateTimeImmutable::class) {
@@ -209,7 +209,7 @@ final class Dumper
 		if (method_exists($var, '__serialize')) {
 			$arr = $var->__serialize();
 		} else {
-			$arr = (array) $var;
+			$arr = get_mangled_object_vars($var);
 			if (method_exists($var, '__sleep')) {
 				foreach ($var->__sleep() as $v) {
 					$props[$v] = $props["\x00*\x00$v"] = $props["\x00$class\x00$v"] = true;
@@ -360,7 +360,7 @@ final class Dumper
 	public static function createObject(string $class, array $props): object
 	{
 		if (method_exists($class, '__unserialize')) {
-			$obj = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
+			$obj = new \ReflectionClass($class)->newInstanceWithoutConstructor();
 			$obj->__unserialize($props);
 			return $obj;
 		}

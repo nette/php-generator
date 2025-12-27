@@ -67,7 +67,7 @@ final class Factory
 			$class->setReadOnly($from->isReadOnly());
 		}
 
-		(new PhpNamespace($from->getNamespaceName()))->add($class);
+		new PhpNamespace($from->getNamespaceName())->add($class);
 		return $class;
 	}
 
@@ -258,7 +258,7 @@ final class Factory
 		if ($from->isPromoted()) {
 			$property = $from->getDeclaringClass()?->getProperty($from->name);
 			assert($property instanceof \ReflectionProperty);
-			$param = (new PromotedParameter($from->name))
+			$param = new PromotedParameter($from->name)
 				->setVisibility($this->getVisibility($property))
 				->setReadOnly($property->isReadOnly())
 				->setFinal(PHP_VERSION_ID >= 80500 && $property->isFinal() && !$property->isPrivateSet());
