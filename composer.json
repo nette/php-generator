@@ -13,7 +13,7 @@
 	"require": {
 		"php": "8.4 - 8.6",
 		"ext-tokenizer": "*",
-		"nette/utils": "^4.0.6"
+		"nette/utils": "^4.1"
 	},
 	"require-dev": {
 		"nette/tester": "^2.6",
