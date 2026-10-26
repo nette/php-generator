@@ -8,16 +8,15 @@
 namespace Nette\PhpGenerator;
 
 use Nette;
-use const PHP_VERSION_ID;
 
 
 /**
  * Provides advanced manipulation of a ClassType, such as inheriting members from parent classes or implementing interfaces.
  */
-final class ClassManipulator
+final readonly class ClassManipulator
 {
 	public function __construct(
-		private readonly ClassType $class,
+		private ClassType $class,
 	) {
 	}
 
@@ -100,11 +99,9 @@ final class ClassManipulator
 			}
 		}
 
-		if (PHP_VERSION_ID >= 80400) {
-			foreach ($definition->getProperties() as $property) {
-				if (!$this->class->hasProperty($property->getName()) && $property->isAbstract()) {
-					$this->implementProperty($property);
-				}
+		foreach ($definition->getProperties() as $property) {
+			if (!$this->class->hasProperty($property->getName()) && $property->isAbstract()) {
+				$this->implementProperty($property);
 			}
 		}
 	}

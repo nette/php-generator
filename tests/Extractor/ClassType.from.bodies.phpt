@@ -56,7 +56,7 @@ same(
 );
 
 
-if (PHP_VERSION_ID >= 80400) {
+if (class_exists(PhpParser\Node\PropertyHook::class)) {
 	require __DIR__ . '/../fixtures/classes.84.php';
 	$res = [];
 	$res[] = ClassType::from(Abc\PropertyHookSignatures::class, withBodies: true);

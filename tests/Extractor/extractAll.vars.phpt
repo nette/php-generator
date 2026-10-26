@@ -6,7 +6,7 @@ use Tester\Assert;
 require __DIR__ . '/../bootstrap.php';
 
 
-$file = (new Extractor(<<<'XX'
+$file = new Extractor(<<<'XX'
 	<?php
 
 	#[Attr(1, foo: 2, bar: new Attr(3))]
@@ -27,7 +27,7 @@ $file = (new Extractor(<<<'XX'
 		{
 		}
 	}
-	XX))->extractAll();
+	XX)->extractAll();
 
 
 $class = $file->getClasses()['Class1'];

@@ -107,7 +107,7 @@ test('attribute arguments survive printing', function () {
 		$file->addClass("TestAttribute$i")->addAttribute('Foo', [$value, 'name' => $value]);
 
 		eval('?>' . $file);
-		Assert::same([$value, 'name' => $value], (new ReflectionClass("TestAttribute$i"))->getAttributes()[0]->getArguments());
+		Assert::same([$value, 'name' => $value], new ReflectionClass("TestAttribute$i")->getAttributes()[0]->getArguments());
 	}
 });
 

@@ -58,7 +58,7 @@ trait ConstantsAware
 		if (!$overwrite && isset($this->consts[$name])) {
 			throw new Nette\InvalidStateException("Cannot add constant '$name', because it already exists.");
 		}
-		return $this->consts[$name] = (new Constant($name))
+		return $this->consts[$name] = new Constant($name)
 			->setValue($value)
 			->setPublic();
 	}

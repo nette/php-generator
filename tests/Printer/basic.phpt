@@ -9,7 +9,7 @@ require __DIR__ . '/../bootstrap.php';
 $printer = new Printer;
 
 
-$class = (new ClassType('Example'))
+$class = new ClassType('Example')
 	->setFinal()
 	->setExtends('ParentClass')
 	->addImplement('IExample')

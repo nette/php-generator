@@ -61,7 +61,7 @@ trait PropertiesAware
 			throw new Nette\InvalidStateException("Cannot add property '$name', because it already exists.");
 		}
 		return $this->properties[$name] = func_num_args() > 1
-			? (new Property($name))->setValue($value)
+			? new Property($name)->setValue($value)
 			: new Property($name);
 	}
 

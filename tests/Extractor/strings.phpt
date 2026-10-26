@@ -178,7 +178,7 @@ test('strings are left as they are written', function () {
 	] as $string) {
 		Assert::same(
 			"return $string;",
-			(new Extractor("<?php function foo() {\n\treturn $string;\n}"))->extractFunctionBody('foo'),
+			new Extractor("<?php function foo() {\n\treturn $string;\n}")->extractFunctionBody('foo'),
 		);
 	}
 });

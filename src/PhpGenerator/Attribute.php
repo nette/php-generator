@@ -13,15 +13,15 @@ use Nette;
 /**
  * Definition of a PHP attribute.
  */
-final class Attribute
+final readonly class Attribute
 {
-	private readonly string $name;
+	private string $name;
 
 
 	public function __construct(
 		string $name,
 		/** @var mixed[] */
-		private readonly array $args,
+		private array $args,
 	) {
 		if (!Helpers::isNamespaceIdentifier($name, allowLeadingSlash: true)) {
 			throw new Nette\InvalidArgumentException("Value '$name' is not valid attribute name.");

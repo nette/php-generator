@@ -172,7 +172,7 @@ test('functions and constants can be named by words reserved for types', functio
 	same($code, (string) Nette\PhpGenerator\PhpFile::fromCode($code));
 
 	Assert::exception(
-		fn() => (new PhpNamespace('Foo'))->addUseFunction('match'),
+		fn() => new PhpNamespace('Foo')->addUseFunction('match'),
 		Nette\InvalidArgumentException::class,
 		"Value 'match' is not valid class/function/constant name.",
 	);

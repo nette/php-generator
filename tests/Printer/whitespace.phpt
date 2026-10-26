@@ -40,7 +40,7 @@ test('strings in bodies and values', function () use ($printers, $expected) {
 		$name = "Test$i\\Demo";
 		Assert::same($expected, $name::get());
 		Assert::same([[$expected[0]], $expected[2]], $name::Value);
-		Assert::same([[$expected[0]]], (new ReflectionMethod($name, 'get'))->getAttributes()[0]->getArguments());
+		Assert::same([[$expected[0]]], new ReflectionMethod($name, 'get')->getAttributes()[0]->getArguments());
 	}
 });
 

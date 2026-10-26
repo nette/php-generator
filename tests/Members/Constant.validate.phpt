@@ -6,7 +6,7 @@ require __DIR__ . '/../bootstrap.php';
 
 
 test('final protected constant is fine', function () {
-	$const = (new Constant('FOO'))
+	$const = new Constant('FOO')
 		->setValue(1)
 		->setFinal()
 		->setProtected();
@@ -15,7 +15,7 @@ test('final protected constant is fine', function () {
 
 
 testException('constant cannot be final and private', function () {
-	$const = (new Constant('FOO'))
+	$const = new Constant('FOO')
 		->setValue(1)
 		->setFinal()
 		->setPrivate();
