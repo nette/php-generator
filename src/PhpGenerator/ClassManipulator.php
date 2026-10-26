@@ -8,7 +8,6 @@
 namespace Nette\PhpGenerator;
 
 use Nette;
-use const PHP_VERSION_ID;
 
 
 /**
@@ -100,11 +99,9 @@ final class ClassManipulator
 			}
 		}
 
-		if (PHP_VERSION_ID >= 80400) {
-			foreach ($definition->getProperties() as $property) {
-				if (!$this->class->hasProperty($property->getName()) && $property->isAbstract()) {
-					$this->implementProperty($property);
-				}
+		foreach ($definition->getProperties() as $property) {
+			if (!$this->class->hasProperty($property->getName()) && $property->isAbstract()) {
+				$this->implementProperty($property);
 			}
 		}
 	}

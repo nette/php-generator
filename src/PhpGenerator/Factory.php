@@ -64,7 +64,7 @@ final class Factory
 			$class = new ClassType($from->getShortName());
 			$class->setFinal($from->isFinal() && $class->isClass());
 			$class->setAbstract($from->isAbstract() && $class->isClass());
-			$class->setReadOnly(PHP_VERSION_ID >= 80200 && $from->isReadOnly());
+			$class->setReadOnly($from->isReadOnly());
 		}
 
 		(new PhpNamespace($from->getNamespaceName()))->add($class);
@@ -296,7 +296,7 @@ final class Factory
 		$const->setValue($from->getValue());
 		$const->setVisibility($this->getVisibility($from));
 		$const->setFinal($from->isFinal());
-		if (PHP_VERSION_ID >= 80300 && ($type = $from->getType())) {
+		if ($type = $from->getType()) {
 			$const->setType((string) $type);
 		}
 		$const->setComment(Helpers::unformatDocComment((string) $from->getDocComment()));
@@ -328,22 +328,16 @@ final class Factory
 		$prop->setComment(Helpers::unformatDocComment((string) $from->getDocComment()));
 		$prop->setAttributes($this->formatAttributes($from->getAttributes()));
 
-		if (PHP_VERSION_ID >= 80400) {
-			$this->addHooks($from, $prop);
-			$isInterface = $from->getDeclaringClass()->isInterface();
-			$prop->setFinal($from->isFinal() && !$prop->isPrivate(PropertyAccessMode::Set));
-			$prop->setAbstract($from->isAbstract() && !$isInterface);
-		}
+		$this->addHooks($from, $prop);
+		$isInterface = $from->getDeclaringClass()->isInterface();
+		$prop->setFinal($from->isFinal() && !$prop->isPrivate(PropertyAccessMode::Set));
+		$prop->setAbstract($from->isAbstract() && !$isInterface);
 		return $prop;
 	}
 
 
 	private function addHooks(\ReflectionProperty $from, Property|PromotedParameter $prop): void
 	{
-		if (PHP_VERSION_ID < 80400) {
-			return;
-		}
-
 		$getV = $this->getVisibility($from);
 		$setV = $from->isPrivateSet()
 			? Visibility::Private
