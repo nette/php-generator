@@ -153,18 +153,14 @@ final class ClassType extends ClassLike
 	}
 
 
-	/**
-	 * @deprecated use ClassManipulator::inheritProperty()
-	 */
+	#[\Deprecated('Use ClassManipulator::inheritProperty()', since: '4.1.6')]
 	public function inheritProperty(string $name, bool $returnIfExists = false): Property
 	{
 		return new ClassManipulator($this)->inheritProperty($name, $returnIfExists);
 	}
 
 
-	/**
-	 * @deprecated use ClassManipulator::inheritMethod()
-	 */
+	#[\Deprecated('Use ClassManipulator::inheritMethod()', since: '4.1.6')]
 	public function inheritMethod(string $name, bool $returnIfExists = false): Method
 	{
 		return new ClassManipulator($this)->inheritMethod($name, $returnIfExists);
