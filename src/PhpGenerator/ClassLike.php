@@ -19,17 +19,23 @@ abstract class ClassLike
 	use Traits\CommentAware;
 	use Traits\AttributeAware;
 
-	#[\Deprecated('Use Visibility::Public')]
-	public const VisibilityPublic = Visibility::Public,
-		VISIBILITY_PUBLIC = Visibility::Public;
+	#[\Deprecated('Use Visibility::Public', since: '4.0.10')]
+	public const VisibilityPublic = Visibility::Public;
 
-	#[\Deprecated('Use Visibility::Protected')]
-	public const VisibilityProtected = Visibility::Protected,
-		VISIBILITY_PROTECTED = Visibility::Protected;
+	#[\Deprecated('Use Visibility::Public', since: '4.0.1')]
+	public const VISIBILITY_PUBLIC = Visibility::Public;
 
-	#[\Deprecated('Use Visibility::Private')]
-	public const VisibilityPrivate = Visibility::Private,
-		VISIBILITY_PRIVATE = Visibility::Private;
+	#[\Deprecated('Use Visibility::Protected', since: '4.0.10')]
+	public const VisibilityProtected = Visibility::Protected;
+
+	#[\Deprecated('Use Visibility::Protected', since: '4.0.1')]
+	public const VISIBILITY_PROTECTED = Visibility::Protected;
+
+	#[\Deprecated('Use Visibility::Private', since: '4.0.10')]
+	public const VisibilityPrivate = Visibility::Private;
+
+	#[\Deprecated('Use Visibility::Private', since: '4.0.1')]
+	public const VISIBILITY_PRIVATE = Visibility::Private;
 
 	private ?PhpNamespace $namespace;
 	private ?string $name;
