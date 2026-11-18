@@ -22,13 +22,13 @@ final class PhpNamespace
 		NameFunction = 'f',
 		NameConstant = 'c';
 
-	#[\Deprecated('use PhpNamespace::NameNormal')]
+	#[\Deprecated('use PhpNamespace::NameNormal', since: '4.0.1')]
 	public const NAME_NORMAL = self::NameNormal;
 
-	#[\Deprecated('use PhpNamespace::NameFunction')]
+	#[\Deprecated('use PhpNamespace::NameFunction', since: '4.0.1')]
 	public const NAME_FUNCTION = self::NameFunction;
 
-	#[\Deprecated('use PhpNamespace::NameConstant')]
+	#[\Deprecated('use PhpNamespace::NameConstant', since: '4.0.1')]
 	public const NAME_CONSTANT = self::NameConstant;
 
 	private bool $bracketedSyntax = false;

@@ -19,15 +19,15 @@ abstract class ClassLike
 	use Traits\CommentAware;
 	use Traits\AttributeAware;
 
-	#[\Deprecated('Use Visibility::Public')]
+	#[\Deprecated('Use Visibility::Public', since: '4.0.1')]
 	public const VisibilityPublic = Visibility::Public,
 		VISIBILITY_PUBLIC = Visibility::Public;
 
-	#[\Deprecated('Use Visibility::Protected')]
+	#[\Deprecated('Use Visibility::Protected', since: '4.0.1')]
 	public const VisibilityProtected = Visibility::Protected,
 		VISIBILITY_PROTECTED = Visibility::Protected;
 
-	#[\Deprecated('Use Visibility::Private')]
+	#[\Deprecated('Use Visibility::Private', since: '4.0.1')]
 	public const VisibilityPrivate = Visibility::Private,
 		VISIBILITY_PRIVATE = Visibility::Private;
 

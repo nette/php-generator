@@ -39,7 +39,7 @@ final class Helpers
 		'__LINE__' => 1, '__METHOD__' => 1, '__NAMESPACE__' => 1, '__PROPERTY__' => 1, '__TRAIT__' => 1,
 	];
 
-	#[\Deprecated]
+	#[\Deprecated(since: '3.6.7')]
 	public const
 		PHP_IDENT = self::ReIdentifier,
 		KEYWORDS = self::Keywords;
