@@ -79,6 +79,7 @@ final class Dumper
 				: '\u{' . strtoupper(ltrim(dechex(self::utf8Ord($m[0])), '0')) . '}'),
 			$s,
 		);
+		$escaped = str_replace(['/*(n*/', '/*(f*/', '/*(c*/'], ['/\x2A(n*/', '/\x2A(f*/', '/\x2A(c*/'], $escaped); // tags of Helpers::tagName()
 		return $s === str_replace('\\\\', '\\', $escaped)
 			? "'" . preg_replace('#\'|\\\(?=[\'\\\]|$)#D', '\\\$0', $s) . "'"
 			: '"' . addcslashes($escaped, '"$') . '"';

@@ -95,6 +95,10 @@ each tag with `simplifyType` against the current namespace.
 - **Producers:** `Extractor` tags every name the parser resolved as
   fully-qualified in extracted bodies; `Factory` tags class constants used as
   parameter defaults. Keywords are never tagged.
+- **A dumped string never contains a tag:** `Dumper::dumpString()` writes the
+  asterisk of `/*(n*/` as `\x2A`. Without it the replacement would reach inside
+  the string literal and could remove the backslash that escapes its quote, which
+  turns data into code.
 - **Consequence:** an untagged FQN in a body prints verbatim; only a tagged one
   follows the namespace's `use` statements. Any regex or transformation over
   body strings must expect these markers.
