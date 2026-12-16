@@ -262,7 +262,11 @@ final class Dumper
 	{
 		$pairs = [];
 		foreach ($args as $k => $v) {
-			$name = $named && !is_int($k) ? $k . ': ' : '';
+			$name = match (true) {
+				!$named || is_int($k) => '',
+				Helpers::isIdentifier($k) => $k . ': ',
+				default => throw new Nette\InvalidArgumentException("Value '$k' is not valid argument name."),
+			};
 			$pairs[] = $name . $this->dumpVar($v, [$args], 0, $column + strlen($name) + 1); // 1 = ) after args
 		}
 
