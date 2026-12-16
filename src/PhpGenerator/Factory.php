@@ -221,8 +221,7 @@ final class Factory
 		$function->setParameters(array_map($this->fromParameterReflection(...), $from->getParameters()));
 		$function->setReturnReference($from->returnsReference());
 		$function->setVariadic($from->isVariadic());
-		if (!$from->isClosure()) {
-			assert($function instanceof GlobalFunction);
+		if ($function instanceof GlobalFunction) {
 			$function->setComment(Helpers::unformatDocComment((string) $from->getDocComment()));
 		}
 
