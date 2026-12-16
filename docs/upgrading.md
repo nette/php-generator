@@ -1,5 +1,10 @@
 # Upgrading nette/php-generator
 
+## 4.2.5
+
+- **Changed** `Nette\PhpGenerator\Dumper::format()` now throws `Nette\InvalidArgumentException` when a string key of the array passed to the `...?:` placeholder is not a valid identifier, which applies to `Nette\PhpGenerator\Literal::new()` and arguments of attributes as well; previously the key was printed verbatim (2211be41)
+- **Changed** `Nette\PhpGenerator\Printer` now prints bodies of functions, methods and closures without converting them to Unicode NFC and without removing control characters, only line endings and surrounding whitespace are unified; previously the whole body was normalized, including inserted strings (c0b3ad82)
+
 ## 4.2.4
 
 - **Renamed** `Nette\PhpGenerator\PropertyHookType` → `Nette\PhpGenerator\PropertyAccessMode`; previously a separate enum with the same cases, now its cases are identical to those of `Nette\PhpGenerator\PropertyAccessMode`; the old name still works as an alias (4c3c00d5)
