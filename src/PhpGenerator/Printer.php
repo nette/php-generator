@@ -132,7 +132,8 @@ class Printer
 	private function printFunctionBody(Closure|GlobalFunction|Method|PropertyHook $function): string
 	{
 		$code = Helpers::simplifyTaggedNames($function->getBody(), $this->namespace);
-		$code = Strings::normalize($code);
+		$code = str_replace(["\r\n", "\r"], "\n", $code); // Strings::normalize() would alter names and strings
+		$code = preg_replace('#[\t ]+$#m', '', $code);
 		return ltrim(rtrim($code) . "\n");
 	}
 

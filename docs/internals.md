@@ -102,6 +102,10 @@ each tag with `simplifyType` against the current namespace.
 - **Consequence:** an untagged FQN in a body prints verbatim; only a tagged one
   follows the namespace's `use` statements. Any regex or transformation over
   body strings must expect these markers.
+- **Printed code must not be normalized.** Names and strings are already checked
+  and escaped in it, so a conversion of the whole (`Strings::normalize()`, Unicode
+  NFC, removal of control characters) can turn their characters into syntax. Text
+  that needs it, such as a doc comment, is normalized before it is escaped.
 
 ## Round-trip: Factory (reflection) vs Extractor (php-parser), and what stays context-bound
 
