@@ -17,6 +17,10 @@ Assert::same("/**\n * @var string\n */\n", Helpers::formatDocComment('@var strin
 Assert::same("/**\n * A\n * B\n * C\n */\n", Helpers::formatDocComment("A\nB\nC\n"));
 Assert::same("/**\n * @var string\n */\n", Helpers::formatDocComment("@var string \r\n"));
 Assert::same("/**\n * A\n *\n * B\n */\n", Helpers::formatDocComment("A\n\nB"));
+Assert::same("/** A * / B */\n", Helpers::formatDocComment('A */ B'));
+Assert::same("/**\n * A * / B\n */\n", Helpers::formatDocComment('A */ B', forceMultiLine: true));
+Assert::same("/**\n * A * / B\n */\n", Helpers::formatDocComment("A *\x01/ B", forceMultiLine: true));
+Assert::same("/**\n * A\n * * / B\n */\n", Helpers::formatDocComment("A\n*\x7F\x01/ B"));
 
 Assert::same('', Helpers::unformatDocComment(''));
 Assert::same('', Helpers::unformatDocComment("/**  */\n\r\t"));

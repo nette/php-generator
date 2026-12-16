@@ -47,11 +47,12 @@ final class Helpers
 
 	public static function formatDocComment(string $content, bool $forceMultiLine = false): string
 	{
-		$s = trim($content);
-		$s = str_replace('*/', '* /', $s);
+		$multiLine = $forceMultiLine || str_contains($content, "\n");
+		$s = trim($multiLine ? Nette\Utils\Strings::normalize($content) : $content);
+		$s = str_replace('*/', '* /', $s); // after normalization, which can join * and /
 		if ($s === '') {
 			return '';
-		} elseif ($forceMultiLine || str_contains($content, "\n")) {
+		} elseif ($multiLine) {
 			$s = str_replace("\n", "\n * ", "/**\n$s") . "\n */";
 			return Nette\Utils\Strings::normalize($s) . "\n";
 		} else {
