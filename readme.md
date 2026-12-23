@@ -1,6 +1,9 @@
 Nette PHP Generator
 ===================
 
+> [!WARNING]
+> Version 3.3 has reached its end of support. Please upgrade to the [latest version](https://github.com/nette/php-generator).
+
 [![Downloads this Month](https://img.shields.io/packagist/dm/nette/php-generator.svg)](https://packagist.org/packages/nette/php-generator)
 [![Build Status](https://travis-ci.org/nette/php-generator.svg?branch=master)](https://travis-ci.org/nette/php-generator)
 [![Coverage Status](https://coveralls.io/repos/github/nette/php-generator/badge.svg?branch=master&v=1)](https://coveralls.io/github/nette/php-generator?branch=master)
