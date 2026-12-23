@@ -43,7 +43,7 @@ final class Extractor
 			throw new Nette\InvalidStateException('The input string is not a PHP code.');
 		}
 
-		$this->code = Nette\Utils\Strings::unixNewLines($code);
+		$this->code = str_replace(["\r\n", "\r"], "\n", $code); // Strings::unixNewLines() would break lines at U+2028, unlike PHP
 		$parser = (new ParserFactory)->createForNewestSupportedVersion();
 		$stmts = $parser->parse($this->code);
 		assert($stmts !== null);
