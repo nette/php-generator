@@ -1,5 +1,8 @@
 [![Nette PHP Generator](https://github.com/nette/php-generator/assets/194960/8a2c83bd-daea-475f-994c-9c951de88501)](https://doc.nette.org/en/php-generator)
 
+> [!WARNING]
+> Version 4.1 has reached its end of support. Please upgrade to the [latest version](https://github.com/nette/php-generator).
+
 [![Latest Stable Version](https://poser.pugx.org/nette/php-generator/v/stable)](https://github.com/nette/php-generator/releases) [![Downloads this Month](https://img.shields.io/packagist/dm/nette/php-generator.svg)](https://packagist.org/packages/nette/php-generator)
 
  <!---->
