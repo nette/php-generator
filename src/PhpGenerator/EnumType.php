@@ -149,6 +149,8 @@ final class EnumType extends ClassLike
 		if ($backed && $type === null) {
 			throw new Nette\InvalidStateException("Enum '$name': backing type cannot be inferred from case values, set it explicitly using setType().");
 		}
+
+		$this->validateMethods();
 	}
 
 

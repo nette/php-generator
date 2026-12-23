@@ -181,6 +181,8 @@ final class ClassType extends ClassLike
 		} elseif ($this->abstract && $this->final) {
 			throw new Nette\InvalidStateException("Class '$name' cannot be abstract and final at the same time.");
 		}
+
+		$this->validateMethods();
 	}
 
 

@@ -17,3 +17,9 @@ Assert::exception(function () {
 	$interface->addProperty('first');
 	$interface->validate();
 }, Nette\InvalidStateException::class, 'Property Demo::$first: Interface cannot have properties without hooks.');
+
+Assert::exception(function () {
+	$interface = new InterfaceType('Demo');
+	$interface->addMethod('foo')->setAbstract()->setPrivate();
+	$interface->validate();
+}, Nette\InvalidStateException::class, 'Method foo() cannot be abstract and private at the same time.');

@@ -81,6 +81,8 @@ final class InterfaceType extends ClassLike
 				throw new Nette\InvalidStateException("Property {$this->getName()}::\${$property->getName()}: Interface cannot have properties without hooks.");
 			}
 		}
+
+		$this->validateMethods();
 	}
 
 

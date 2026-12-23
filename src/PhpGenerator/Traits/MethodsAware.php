@@ -84,4 +84,15 @@ trait MethodsAware
 	{
 		return isset($this->methods[strtolower($name)]);
 	}
+
+
+	/** @throws Nette\InvalidStateException */
+	private function validateMethods(): void
+	{
+		foreach ($this->methods as $method) {
+			if ($method->isAbstract() && $method->isPrivate()) { // allowed only in traits
+				throw new Nette\InvalidStateException("Method {$method->getName()}() cannot be abstract and private at the same time.");
+			}
+		}
+	}
 }

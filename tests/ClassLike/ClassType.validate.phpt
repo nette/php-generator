@@ -23,3 +23,10 @@ Assert::exception(function () {
 	$class->setAbstract();
 	$class->validate();
 }, Nette\InvalidStateException::class, 'Anonymous class cannot be abstract or final.');
+
+Assert::exception(function () {
+	$class = new ClassType('A');
+	$class->setAbstract();
+	$class->addMethod('foo')->setAbstract()->setPrivate();
+	$class->validate();
+}, Nette\InvalidStateException::class, 'Method foo() cannot be abstract and private at the same time.');
