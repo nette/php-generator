@@ -90,11 +90,16 @@ cannot parse. A name inside them stays resolvable only when wrapped in an
 `/*(f*/`, or `/*(c*/` (class / function / constant), and the Printer runs
 `Helpers::simplifyTaggedNames` over exactly four outputs — function bodies,
 trait resolutions, attribute arguments, and every `dump()`ed value — replacing
-each tag with `simplifyType` against the current namespace.
+each tagged name with `simplifyName` against the current namespace.
 
 - **Producers:** `Extractor` tags every name the parser resolved as
   fully-qualified in extracted bodies; `Factory` tags class constants used as
   parameter defaults. Keywords are never tagged.
+- **A tag is a token, not a text:** `simplifyTaggedNames` tokenizes the code and
+  accepts only a comment followed by a name. The same characters in a string
+  literal are data, and strings come from anywhere, including code a user escaped
+  with `var_export()`. A replacement over the text would reach inside the literal
+  and could remove the backslash that escapes its quote, which turns data into code.
 - **A dumped string never contains a tag:** `Dumper::dumpString()` writes the
   asterisk of `/*(n*/` as `\x2A`. Without it the replacement would reach inside
   the string literal and could remove the backslash that escapes its quote, which
