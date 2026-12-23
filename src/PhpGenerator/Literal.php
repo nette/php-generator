@@ -7,6 +7,8 @@
 
 namespace Nette\PhpGenerator;
 
+use Nette;
+
 
 /**
  * Raw PHP expression written to output as-is without escaping.
@@ -20,6 +22,13 @@ class Literal
 	 */
 	public static function new(string $class, array $args = []): self
 	{
+		if (
+			!Helpers::isNamespaceIdentifier($class, allowLeadingSlash: true)
+			|| (Helpers::isKeyword($class) && !Nette\Utils\Validators::isClassKeyword($class))
+		) {
+			throw new Nette\InvalidArgumentException("Value '$class' is not valid class name.");
+		}
+
 		return new self('new ' . $class . '(...?:)', [$args]);
 	}
 

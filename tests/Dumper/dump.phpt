@@ -52,6 +52,26 @@ Assert::same("a\nb", $dumper->dump(new Literal("a\r\nb")));
 Assert::same('new stdClass()', $dumper->dump(Literal::new('stdClass')));
 Assert::same('new stdClass(10, 20)', $dumper->dump(Literal::new('stdClass', [10, 20])));
 Assert::same('new stdClass(10, c: 20)', $dumper->dump(Literal::new('stdClass', [10, 'c' => 20])));
+Assert::same('new \Foo\Bar()', $dumper->dump(Literal::new('\Foo\Bar')));
+Assert::same('new static()', $dumper->dump(Literal::new('static')));
+Assert::same('new SELF()', $dumper->dump(Literal::new('SELF')));
+Assert::same('new Foo\Match()', $dumper->dump(Literal::new('Foo\Match')));
+Assert::same('new \match()', $dumper->dump(Literal::new('\match')));
+Assert::exception(
+	fn() => Literal::new('Foo(evil()); //'),
+	Nette\InvalidArgumentException::class,
+	"Value 'Foo(evil()); //' is not valid class name.",
+);
+Assert::exception(
+	fn() => Literal::new('Match'),
+	Nette\InvalidArgumentException::class,
+	"Value 'Match' is not valid class name.",
+);
+Assert::exception(
+	fn() => Literal::new('\static'),
+	Nette\InvalidArgumentException::class,
+	"Value '\\static' is not valid class name.",
+);
 
 
 // arrays
