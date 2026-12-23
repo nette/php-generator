@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-use Nette\PhpGenerator\Extractor;
+use Nette\PhpGenerator\{Extractor, PhpFile};
 use Tester\Assert;
 
 require __DIR__ . '/../bootstrap.php';
@@ -27,6 +27,34 @@ Assert::match(
 	"\$a = 10;\necho 123;",
 	$extractor->extractFunctionBody('NS\bar1'),
 );
+
+
+test('body may start and end with HTML', function () {
+	$capture = function (Closure $function): string {
+		ob_start();
+		$function();
+		return ob_get_clean();
+	};
+
+	foreach ([
+		'?>evil();<?php',
+		'?>a<?php echo 1; ?>b<?php',
+		'echo 1 ?><?php',
+		'?><?= 1 ?><?php',
+		'if (1): ?>a<?php endif ?>b<?php',
+		'/* { */ ?>a<?php // }',
+	] as $body) {
+		$extractor = new Extractor("<?php function foo() { $body\n }");
+		Assert::same($body, $extractor->extractFunctionBody('foo'));
+
+		$class = 'Html' . md5($body);
+		eval('?>' . PhpFile::fromCode("<?php class $class { static function foo() { $body\n } }"));
+		Assert::same(
+			$capture(fn() => eval("$body\n")),
+			$capture(fn() => $class::foo()),
+		);
+	}
+});
 
 
 test('only CR and LF break lines', function () {
