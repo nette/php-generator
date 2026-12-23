@@ -102,8 +102,8 @@ final class Method
 	/** @throws Nette\InvalidStateException */
 	public function validate(): void
 	{
-		if ($this->abstract && ($this->final || $this->visibility === Visibility::Private)) {
-			throw new Nette\InvalidStateException("Method $this->name() cannot be abstract and final or private at the same time.");
+		if ($this->abstract && $this->final) {
+			throw new Nette\InvalidStateException("Method $this->name() cannot be abstract and final at the same time.");
 		}
 	}
 
