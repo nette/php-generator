@@ -22,6 +22,17 @@ test('tagged names are simplified', function () {
 });
 
 
+test('names in property hooks are simplified', function () {
+	$file = new PhpFile;
+	$class = $file->addNamespace('Abc')->addClass('Demo');
+	$class->addProperty('short')->addHook('get', '/*(n*/\Abc\Foo::A');
+	$class->addProperty('full')->addHook('get')->setBody('return /*(n*/\Abc\Foo::A;');
+
+	Assert::contains('get => Foo::A;', (string) $file);
+	Assert::contains('return Foo::A;', (string) $file);
+});
+
+
 test('tag is only a comment followed by a name', function () {
 	$namespace = new PhpNamespace('Abc');
 	foreach ([

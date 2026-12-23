@@ -499,7 +499,7 @@ class Printer
 						. ($hook->getParameters() ? $this->printParameters($hook) : '')
 						. ' '
 						. ($hook->isShort()
-							? '=> ' . $hook->getBody() . ';'
+							? '=> ' . Helpers::simplifyTaggedNames($hook->getBody(), $this->namespace) . ';'
 							: "{\n" . $this->indent($this->printFunctionBody($hook)) . '}'));
 		}
 
