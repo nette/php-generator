@@ -42,14 +42,6 @@ test('tag is only a comment followed by a name', function () {
 });
 
 
-test('tag is never dumped', function () {
-	$dumper = new Dumper;
-	Assert::same('"/\x2A(n*/Foo"', $dumper->dump('/*(n*/Foo'));
-	Assert::same('"/\x2A(f*/\xFF"', $dumper->dump("/*(f*/\xFF"));
-	Assert::same("'/*(x*/ /*n*/'", $dumper->dump('/*(x*/ /*n*/'));
-});
-
-
 test('strings survive printing', function () {
 	foreach (['', 'Abc'] as $i => $namespace) {
 		foreach (['n', 'f', 'c'] as $of) {

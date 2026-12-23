@@ -100,10 +100,6 @@ each tagged name with `simplifyName` against the current namespace.
   literal are data, and strings come from anywhere, including code a user escaped
   with `var_export()`. A replacement over the text would reach inside the literal
   and could remove the backslash that escapes its quote, which turns data into code.
-- **A dumped string never contains a tag:** `Dumper::dumpString()` writes the
-  asterisk of `/*(n*/` as `\x2A`. Without it the replacement would reach inside
-  the string literal and could remove the backslash that escapes its quote, which
-  turns data into code.
 - **Consequence:** an untagged FQN in a body prints verbatim; only a tagged one
   follows the namespace's `use` statements. Any regex or transformation over
   body strings must expect these markers.
