@@ -30,6 +30,13 @@ PhpGenerator 5.0 is compatible with PHP 8.4 to 8.6. Documentation can be found o
 
  <!---->
 
+Supported Versions
+------------------
+
+Version **4.2** is supported. Versions 4.1 and older have reached their end of support and receive no further fixes.
+
+ <!---->
+
 [Support Me](https://github.com/sponsors/dg)
 --------------------------------------------
 
