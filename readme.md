@@ -1,6 +1,9 @@
 Nette PHP Generator [![Latest Stable Version](https://poser.pugx.org/nette/php-generator/v/stable)](https://github.com/nette/php-generator/releases) [![Downloads this Month](https://img.shields.io/packagist/dm/nette/php-generator.svg)](https://packagist.org/packages/nette/php-generator)
 ===================
 
+> [!WARNING]
+> Version 4.0 has reached its end of support. Please upgrade to the [latest version](https://github.com/nette/php-generator).
+
 ✅ Need to generate PHP code for [classes](#classes), [functions](#global-function), [PHP files](#php-files), etc.?<br>
 ✅ Supports all the latest PHP features like [enums](#enums), [attributes](#attributes), etc.<br>
 ✅ Allows you to easily modify [existing classes](#generating-according-to-existing-ones)<br>
