@@ -63,6 +63,15 @@ test('nullable handles intersection types', function () {
 });
 
 
+test('nullable handles unions with intersection types', function () {
+	Assert::same('(A&B)|null', Type::nullable('(A&B)|null'));
+	Assert::same('A&B', Type::nullable('(A&B)|null', nullable: false));
+
+	Assert::same('(A&B)|(C&D)|null', Type::nullable('(A&B)|(C&D)'));
+	Assert::same('(A&B)|(C&D)', Type::nullable('null|(A&B)|(C&D)', nullable: false));
+});
+
+
 test('union combines types', function () {
 	Assert::same('A|string', Type::union(A::class, Type::String));
 });
