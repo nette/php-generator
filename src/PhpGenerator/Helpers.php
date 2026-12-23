@@ -8,7 +8,7 @@
 namespace Nette\PhpGenerator;
 
 use Nette;
-use function is_string;
+use function count, is_string;
 
 
 /**
@@ -73,12 +73,26 @@ final class Helpers
 
 	public static function simplifyTaggedNames(string $code, ?PhpNamespace $namespace): string
 	{
-		return preg_replace_callback('~/\*\(([ncf])\*/([\w\x7f-\xff\\\]++)~', function ($m) use ($namespace) {
-			[, $of, $name] = $m;
-			return $namespace
-				? $namespace->simplifyType($name, $of)
-				: $name;
-		}, $code);
+		if (!str_contains($code, '/*(')) {
+			return $code;
+		}
+
+		$tokens = \PhpToken::tokenize('<?php ' . $code); // the same text in a string is not a tag
+		$res = '';
+		for ($i = 1; $i < count($tokens); $i++) {
+			if (
+				$tokens[$i]->is(T_COMMENT)
+				&& preg_match('~^/\*\(([ncf])\*/$~D', $tokens[$i]->text, $m)
+				&& ($tokens[$i + 1] ?? null)?->is([T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED])
+			) {
+				$name = $tokens[++$i]->text;
+				$res .= $namespace ? $namespace->simplifyName($name, $m[1]) : $name;
+			} else {
+				$res .= $tokens[$i]->text;
+			}
+		}
+
+		return $res;
 	}
 
 
