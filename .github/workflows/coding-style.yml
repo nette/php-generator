@@ -2,6 +2,9 @@ name: Coding Style
 
 on: [push, pull_request]
 
+env:
+    COMPOSER_NO_SECURITY_BLOCKING: 1  # older versions of dependencies may have a security advisory
+
 jobs:
     nette_cc:
         name: Nette Code Checker
