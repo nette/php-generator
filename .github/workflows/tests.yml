@@ -2,6 +2,9 @@ name: Tests
 
 on: [push, pull_request]
 
+env:
+    COMPOSER_NO_SECURITY_BLOCKING: 1  # older versions of dependencies may have a security advisory
+
 jobs:
     tests:
         runs-on: ubuntu-latest
