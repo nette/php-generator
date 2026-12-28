@@ -83,3 +83,10 @@ testException('backing type cannot be inferred from literal values only', functi
 	$enum->addCase('Clubs', new Literal('self::BASE'));
 	$enum->validate();
 }, Nette\InvalidStateException::class, "Enum 'Suit': backing type cannot be inferred from case values, set it explicitly using setType().");
+
+
+testException('method cannot be abstract', function () {
+	$enum = new EnumType('Suit');
+	$enum->addMethod('foo')->setAbstract();
+	$enum->validate();
+}, Nette\InvalidStateException::class, "Method foo() of enum 'Suit' cannot be abstract.");

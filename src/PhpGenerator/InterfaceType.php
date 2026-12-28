@@ -74,11 +74,29 @@ final class InterfaceType extends ClassLike
 	/** @throws Nette\InvalidStateException */
 	public function validate(): void
 	{
+		foreach ($this->consts as $const) {
+			if (!$const->isPublic()) {
+				throw new Nette\InvalidStateException("Constant {$this->getName()}::{$const->getName()}: Interface cannot have non-public constants.");
+			}
+		}
+
 		foreach ($this->getProperties() as $property) {
 			if ($property->isInitialized()) {
 				throw new Nette\InvalidStateException("Property {$this->getName()}::\${$property->getName()}: Interface cannot have initialized properties.");
 			} elseif (!$property->getHooks()) {
 				throw new Nette\InvalidStateException("Property {$this->getName()}::\${$property->getName()}: Interface cannot have properties without hooks.");
+			} elseif (!$property->isPublic()) {
+				throw new Nette\InvalidStateException("Property {$this->getName()}::\${$property->getName()}: Interface cannot have non-public properties.");
+			} elseif ($property->isFinal()) {
+				throw new Nette\InvalidStateException("Property {$this->getName()}::\${$property->getName()}: Interface cannot have final properties.");
+			}
+		}
+
+		foreach ($this->methods as $method) {
+			if (!$method->isPublic()) {
+				throw new Nette\InvalidStateException("Method {$this->getName()}::{$method->getName()}(): Interface cannot have non-public methods.");
+			} elseif ($method->isFinal()) {
+				throw new Nette\InvalidStateException("Method {$this->getName()}::{$method->getName()}(): Interface cannot have final methods.");
 			}
 		}
 	}
