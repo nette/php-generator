@@ -218,7 +218,7 @@ class Printer
 			. implode(str_repeat("\n", $this->linesBetweenMethods), $methods),
 		]);
 
-		return Strings::normalize(
+		return $this->normalize(
 			Helpers::formatDocComment($class->getComment() . "\n")
 			. $this->printAttributes($class->getAttributes())
 			. ($class->isAbstract() ? 'abstract ' : '')
@@ -272,7 +272,7 @@ class Printer
 			$namespaces[] = $this->printNamespace($namespace);
 		}
 
-		return Strings::normalize(
+		return $this->normalize(
 			"<?php\n"
 			. ($file->getComment() ? "\n" . Helpers::formatDocComment($file->getComment() . "\n") : '')
 			. "\n"
@@ -412,6 +412,14 @@ class Printer
 		$s = $this->dumper->dump($var, $column);
 		$s = Helpers::simplifyTaggedNames($s, $this->namespace);
 		return $s;
+	}
+
+
+	private function normalize(string $s): string
+	{
+		$s = str_replace(["\r\n", "\r"], "\n", $s); // Strings::normalize() would alter names, strings and comments
+		$s = preg_replace('#[\t ]++(*SKIP)$#m', '', $s);
+		return trim($s, "\n");
 	}
 
 
