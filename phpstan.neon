@@ -108,12 +108,6 @@ parameters:
 			path: src/PhpGenerator/GlobalFunction.php
 
 		-
-			message: '#^Method Nette\\PhpGenerator\\Helpers\:\:unindent\(\) should return string but returns string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/PhpGenerator/Helpers.php
-
-		-
 			message: '#^Parameter \#1 \$from of method Nette\\PhpGenerator\\Factory\:\:fromMethodReflection\(\) expects ReflectionMethod, ReflectionFunction\|ReflectionMethod given\.$#'
 			identifier: argument.type
 			count: 1

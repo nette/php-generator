@@ -8,7 +8,6 @@
 namespace Nette\PhpGenerator;
 
 use Nette;
-use Nette\Utils\Strings;
 use function count, is_scalar, strlen;
 
 
@@ -133,7 +132,7 @@ class Printer
 	{
 		$code = Helpers::simplifyTaggedNames($function->getBody(), $this->namespace);
 		$code = str_replace(["\r\n", "\r"], "\n", $code); // Strings::normalize() would alter names and strings
-		$code = preg_replace('#[\t ]+$#m', '', $code);
+		$code = Helpers::trimLines($code);
 		return ltrim(rtrim($code) . "\n");
 	}
 
@@ -188,7 +187,7 @@ class Printer
 				$method = clone $method;
 				array_map(fn($param) => $param instanceof PromotedParameter ? $param->setReadOnly(false) : null, $method->getParameters());
 			}
-			$methods[] = $this->printMethod($method, $namespace, $class->isInterface());
+			$methods[] = $this->indent($this->printMethod($method, $namespace, $class->isInterface())); // one by one, saves memory
 		}
 
 		$properties = [];
@@ -199,10 +198,10 @@ class Printer
 		}
 
 		$members = array_filter([
-			implode('', $traits),
-			$this->joinProperties($consts),
-			$this->joinProperties($cases),
-			$this->joinProperties($properties),
+			$this->indent(implode('', $traits)),
+			$this->indent($this->joinProperties($consts)),
+			$this->indent($this->joinProperties($cases)),
+			$this->indent($this->joinProperties($properties)),
 			($methods && $properties ? str_repeat("\n", $this->linesBetweenMethods - 1) : '')
 			. implode(str_repeat("\n", $this->linesBetweenMethods), $methods),
 		]);
@@ -231,7 +230,7 @@ class Printer
 			. $this->printAttributes($class->getAttributes())
 			. implode(' ', array_filter($line))
 			. ($class->getName() ? "\n{\n" : "\n")
-			. ($members ? $this->indent(implode("\n", $members)) : '')
+			. implode("\n", $members)
 			. '}'
 			. ($class->getName() ? "\n" : '');
 	}
@@ -521,8 +520,7 @@ class Printer
 
 	protected function indent(string $s): string
 	{
-		$s = str_replace("\t", $this->indentation, $s);
-		return Strings::indent($s, 1, $this->indentation);
+		return Helpers::indent($s, $this->indentation);
 	}
 
 
@@ -539,9 +537,18 @@ class Printer
 	/** @param  string[]  $props */
 	private function joinProperties(array $props): string
 	{
-		return $this->linesBetweenProperties
-			? implode(str_repeat("\n", $this->linesBetweenProperties), $props)
-			: preg_replace('#^(\w.*\n)\n(?=\w.*;)#m', '$1', implode("\n", $props));
+		if ($this->linesBetweenProperties) {
+			return implode(str_repeat("\n", $this->linesBetweenProperties), $props);
+		}
+
+		$res = $last = '';
+		foreach ($props as $prop) {
+			$oneLiners = preg_match('#^\w.*\n\z#m', $last) && preg_match('#^\w.*;#', $prop);
+			$res .= ($last === '' || $oneLiners ? '' : "\n") . $prop;
+			$last = $prop;
+		}
+
+		return $res;
 	}
 
 

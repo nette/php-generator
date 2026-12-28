@@ -207,9 +207,10 @@ final class Dumper
 	private function dumpLiteral(Literal $var, int $level): string
 	{
 		$s = $var->formatWith($this);
-		$s = str_replace(["\r\n", "\r"], "\n", $s);
-		$s = Nette\Utils\Strings::indent(trim($s), $level, $this->indentation);
-		return ltrim($s, $this->indentation);
+		$s = trim(str_replace(["\r\n", "\r"], "\n", $s));
+		return str_contains($s, "\n")
+			? ltrim(Helpers::indent($s, $this->indentation, $level))
+			: $s;
 	}
 
 
