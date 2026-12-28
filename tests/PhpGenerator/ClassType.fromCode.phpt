@@ -24,5 +24,5 @@ XX
 
 
 Assert::exception(function () {
-	ClassType::fromCode('<?php');
+	ClassType::fromCode('<?php ');
 }, Nette\InvalidStateException::class, 'The code does not contain any class.');
