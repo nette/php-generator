@@ -75,7 +75,7 @@ abstract class Class7
 		comment */
 		// Alias Method will not be resolved in comment
 		if ($member instanceof Method) {
-		// inline HTML is not supported
+		// inline HTML
 			?>
 a
 	b

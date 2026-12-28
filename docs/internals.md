@@ -107,6 +107,13 @@ each tagged name with `simplifyName` against the current namespace.
   and escaped in it, so a conversion of the whole (`Strings::normalize()`, Unicode
   NFC, removal of control characters) can turn their characters into syntax. Text
   that needs it, such as a doc comment, is normalized before it is escaped.
+- **Indentation of code is changed only by `Helpers::indent` and `Helpers::unindent`**,
+  trailing spaces only by `Helpers::trimLines`. A line that starts inside a quoted
+  string or inline HTML is left alone, HEREDOC and NOWDOC are moved as a whole. A
+  regular expression over the text would silently alter their content.
+- **Tokenizing takes about fifty times more memory than the code has.** That is why
+  code is tokenized only when a cheap check cannot rule out a string over more lines,
+  and why `printClass` indents methods one by one instead of the whole class.
 
 ## Round-trip: Factory (reflection) vs Extractor (php-parser), and what stays context-bound
 

@@ -98,7 +98,7 @@ test('singleParameterOnOneLine wraps to multiple lines when attribute contains n
 	Assert::match(<<<'XX'
 		function singleMethod(
 			#[Foo('
-			')]
+		')]
 			$foo,
 		) {
 		}

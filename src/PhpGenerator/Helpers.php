@@ -8,7 +8,7 @@
 namespace Nette\PhpGenerator;
 
 use Nette;
-use function count, is_string;
+use function count, is_string, ord, strlen;
 
 
 /**
@@ -101,11 +101,109 @@ final class Helpers
 	}
 
 
+	/**
+	 * Indents PHP code and converts tabs in its indentation.
+	 */
+	public static function indent(string $code, string $chars, int $level = 1): string
+	{
+		return self::changeIndentation($code, fn($indent, $heredoc) => str_repeat($chars, $level) . match (true) {
+			!$heredoc => str_replace("\t", $chars, $indent),
+			strspn($indent, $chars) === strlen($indent) => $indent,
+			default => str_repeat($chars, intdiv(strlen(self::tabsToSpaces($indent)), 4)), // tabs and spaces cannot be mixed
+		});
+	}
+
+
 	public static function unindent(string $s, int $level = 1): string
 	{
 		return $level
-			? preg_replace('#^(\t| {4}){1,' . $level . '}#m', '', $s)
+			? self::changeIndentation($s, fn($indent) => Nette\Utils\Strings::replace($indent, '#^(\t| {4}){1,' . $level . '}#'))
 			: $s;
+	}
+
+
+	/**
+	 * Removes whitespace at the ends of lines of PHP code, unless they are inside a string or HTML.
+	 */
+	public static function trimLines(string $code): string
+	{
+		if (!preg_match('#[\t ]$#m', $code)) {
+			return $code;
+		}
+
+		$content = self::findContentLines($code);
+		$lines = explode("\n", $code);
+		foreach ($lines as $i => $line) {
+			if (!isset($content[$i + 1])) {
+				$lines[$i] = rtrim($line, "\t ");
+			}
+		}
+
+		return implode("\n", $lines);
+	}
+
+
+	/**
+	 * Changes indentation of lines of PHP code, except for those that start inside a quoted string or HTML.
+	 * @param  \Closure(string $indent, bool $heredoc): string  $callback
+	 */
+	private static function changeIndentation(string $code, \Closure $callback): string
+	{
+		$content = self::findContentLines($code);
+		$lines = explode("\n", $code);
+		foreach ($lines as $i => $line) {
+			$indent = $content[$i] ?? substr($line, 0, strspn($line, "\t "));
+			if ($line !== '' && $indent !== false && str_starts_with($line, $indent)) {
+				$lines[$i] = $callback($indent, isset($content[$i])) . substr($line, strlen($indent));
+			}
+		}
+
+		return implode("\n", $lines);
+	}
+
+
+	/**
+	 * Finds lines of PHP code that start inside a string or HTML.
+	 * @return array<int, string|false>  indentation of the whole HEREDOC or NOWDOC, false for others
+	 */
+	private static function findContentLines(string $code): array
+	{
+		// tokenization takes a lot of memory; a string over more lines leaves a quote unclosed on its line
+		$pattern = <<<'X'
+			~
+				<<< | \?> |
+				^ (?> [^\n]*? \*/ ) [^'"\n]*+ ['"] |
+				^ (?! (?: [^'"`\n]++ | ' (?: [^'\\\n]++ | \\[^\n] )*+ ' | " (?: [^"\\\n]++ | \\[^\n] )*+ " )*+ $ )
+			~xm
+			X;
+		if (preg_match($pattern, $code) === 0) {
+			return [];
+		}
+
+		$res = [];
+		$heredocs = []; // [line of the opening label, is inside a quoted string?]
+		foreach (\PhpToken::tokenize("<?php $code\n") as $token) { // closing label is not recognized at the very end
+			$last = array_key_last($heredocs);
+			if ($token->is(T_START_HEREDOC)) {
+				$heredocs[] = [$token->line, false];
+
+			} elseif ($last !== null && $token->is(T_END_HEREDOC)) {
+				$line = $heredocs[$last][0];
+				unset($heredocs[$last]);
+				$res += array_fill($line, $token->line - $line, substr($token->text, 0, strspn($token->text, "\t ")));
+
+			} elseif ($last !== null && $token->is([ord('"'), ord('`')])) {
+				$heredocs[$last][1] = !$heredocs[$last][1];
+
+			} elseif (
+				$token->is([T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE, T_CLOSE_TAG, T_INLINE_HTML])
+				&& ($last === null || $heredocs[$last][1] || !$token->is(T_ENCAPSED_AND_WHITESPACE))
+			) {
+				$res += array_fill($token->line, substr_count($token->text, "\n"), false);
+			}
+		}
+
+		return $res;
 	}
 
 
