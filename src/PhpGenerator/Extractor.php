@@ -160,7 +160,7 @@ final class Extractor
 	private function getReformattedCode(array $nodes, int $start, int $end, int $level): string
 	{
 		$code = substr($this->code, $start, $end - $start + 1);
-		$code = $this->performReplacements($code, $this->prepareReplacements($nodes, $start, $level));
+		$code = $this->performReplacements($code, $this->prepareReplacements($nodes, $start));
 		return Helpers::unindent($code, $level);
 	}
 
@@ -169,87 +169,21 @@ final class Extractor
 	 * @param  Node[]  $nodes
 	 * @return array<array{int, int, string}>
 	 */
-	private function prepareReplacements(array $nodes, int $start, int $level): array
+	private function prepareReplacements(array $nodes, int $start): array
 	{
 		$replacements = [];
-		$indent = "\n" . str_repeat("\t", $level);
-		(new NodeFinder)->find($nodes, function (Node $node) use (&$replacements, $start, $level, $indent) {
-			if ($node instanceof Node\Name\FullyQualified) {
-				if ($node->getAttribute('originalName') instanceof Node\Name) {
-					$of = match (true) {
-						$node->getAttribute('parent') instanceof Node\Expr\ConstFetch => PhpNamespace::NameConstant,
-						$node->getAttribute('parent') instanceof Node\Expr\FuncCall => PhpNamespace::NameFunction,
-						default => PhpNamespace::NameNormal,
-					};
-					$replacements[] = [
-						$node->getStartFilePos() - $start,
-						$node->getEndFilePos() - $start,
-						Helpers::tagName($node->toCodeString(), $of),
-					];
-				}
-
-			} elseif (
-				$node instanceof Node\Scalar\String_
-				&& in_array(
-					$node->getAttribute('kind'),
-					[Node\Scalar\String_::KIND_SINGLE_QUOTED, Node\Scalar\String_::KIND_DOUBLE_QUOTED],
-					true,
-				)
-				&& str_contains($node->getAttribute('rawValue'), "\n")
-			) { // multi-line strings -> single line
+		(new NodeFinder)->find($nodes, function (Node $node) use (&$replacements, $start) {
+			if ($node instanceof Node\Name\FullyQualified && $node->getAttribute('originalName') instanceof Node\Name) {
+				$of = match (true) {
+					$node->getAttribute('parent') instanceof Node\Expr\ConstFetch => PhpNamespace::NameConstant,
+					$node->getAttribute('parent') instanceof Node\Expr\FuncCall => PhpNamespace::NameFunction,
+					default => PhpNamespace::NameNormal,
+				};
 				$replacements[] = [
 					$node->getStartFilePos() - $start,
 					$node->getEndFilePos() - $start,
-					'"' . addcslashes($node->value, "\x00..\x1F\"") . '"',
+					Helpers::tagName($node->toCodeString(), $of),
 				];
-
-			} elseif (
-				$node instanceof Node\Scalar\String_
-				&& in_array($node->getAttribute('kind'), [Node\Scalar\String_::KIND_NOWDOC, Node\Scalar\String_::KIND_HEREDOC], true)
-				&& Helpers::unindent($node->getAttribute('docIndentation'), $level) === $node->getAttribute('docIndentation')
-			) { // fix indentation of NOWDOW/HEREDOC
-				$replacements[] = [
-					$node->getStartFilePos() - $start,
-					$node->getEndFilePos() - $start,
-					str_replace("\n", $indent, $this->getNodeContents($node)),
-				];
-
-			} elseif (
-				$node instanceof Node\Scalar\InterpolatedString
-				&& $node->getAttribute('kind') === Node\Scalar\String_::KIND_DOUBLE_QUOTED
-			) { // multi-line strings -> single line
-				foreach ($node->parts as $part) {
-					if ($part instanceof Node\InterpolatedStringPart) {
-						$replacements[] = [
-							$part->getStartFilePos() - $start,
-							$part->getEndFilePos() - $start,
-							addcslashes($part->value, "\x00..\x1F\""),
-						];
-					}
-				}
-			} elseif (
-				$node instanceof Node\Scalar\InterpolatedString && $node->getAttribute('kind') === Node\Scalar\String_::KIND_HEREDOC
-				&& Helpers::unindent($node->getAttribute('docIndentation'), $level) === $node->getAttribute('docIndentation')
-			) { // fix indentation of HEREDOC
-				$replacements[] = [
-					$tmp = $node->getStartFilePos() - $start + strlen($node->getAttribute('docLabel')) + 3, // <<<
-					$tmp,
-					$indent,
-				];
-				$replacements[] = [
-					$tmp = $node->getEndFilePos() - $start - strlen($node->getAttribute('docLabel')),
-					$tmp,
-					$indent,
-				];
-				foreach ($node->parts as $part) {
-					if ($part instanceof Node\InterpolatedStringPart) {
-						$replacements[] = [
-							$part->getStartFilePos() - $start,
-							$part->getEndFilePos() - $start,
-							str_replace("\n", $indent, $this->getNodeContents($part)),
-						];
-					}
-				}
 			}
 		});
 		return $replacements;
@@ -636,15 +570,6 @@ final class Extractor
 		$dolly = clone $value;
 		$dolly->setAttribute('comments', []);
 		return $this->printer->prettyPrint([$dolly]);
-	}
-
-
-	private function getNodeContents(Node ...$nodes): string
-	{
-		$start = $this->getNodeStartPos($nodes[0]);
-		$last = end($nodes);
-		assert($last !== false);
-		return substr($this->code, $start, $last->getEndFilePos() - $start + 1);
 	}
 
 

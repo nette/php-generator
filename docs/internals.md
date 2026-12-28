@@ -110,7 +110,8 @@ each tagged name with `simplifyName` against the current namespace.
 - **Indentation of code is changed only by `Helpers::indent` and `Helpers::unindent`**,
   trailing spaces only by `Helpers::trimLines`. A line that starts inside a quoted
   string or inline HTML is left alone, HEREDOC and NOWDOC are moved as a whole. A
-  regular expression over the text would silently alter their content.
+  regular expression over the text would silently alter their content. No string has
+  to be rewritten to survive printing, so `Extractor` takes them as they are written.
 - **Tokenizing takes about fifty times more memory than the code has.** That is why
   code is tokenized only when a cheap check cannot rule out a string over more lines,
   and why `printClass` indents methods one by one instead of the whole class.
