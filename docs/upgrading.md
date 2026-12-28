@@ -1,9 +1,10 @@
 # Upgrading nette/php-generator
 
-## 4.2.5
+## 4.2.7
 
-- **Changed** `Nette\PhpGenerator\Dumper::format()` now throws `Nette\InvalidArgumentException` when a string key of the array passed to the `...?:` placeholder is not a valid identifier, which applies to `Nette\PhpGenerator\Literal::new()` and arguments of attributes as well; previously the key was printed verbatim (2211be41)
-- **Changed** `Nette\PhpGenerator\Printer` now prints bodies of functions, methods and closures without converting them to Unicode NFC and without removing control characters, only line endings and surrounding whitespace are unified; previously the whole body was normalized, including inserted strings (c0b3ad82)
+- **Changed** `Nette\PhpGenerator\Literal::new()` now throws `Nette\InvalidArgumentException` when `$class` is not a valid class name; previously any expression was printed verbatim; to create an object from an expression such as `$class`, use `new Nette\PhpGenerator\Literal('new $class(...?:)', [$args])` (b4add247)
+- **Changed** `Nette\PhpGenerator\Printer` now leaves strings and inline HTML of the printed code untouched, only HEREDOC and NOWDOC are still indented as a whole, and converts only tabs used for indentation; previously lines of a multi-line string were indented with the surrounding code, tabs inside strings and comments were converted to the indentation of the printer as well and trailing spaces on lines of strings were removed (eb6de608)
+- **Changed** `Nette\PhpGenerator\PhpFile::fromCode()` now keeps multi-line strings in bodies and expressions as they are written, which applies to `Nette\PhpGenerator\ClassType::fromCode()` and to bodies loaded by `Nette\PhpGenerator\ClassType::from()` as well; previously they were rewritten to a single line with `\n` (2514d321)
 
 ## 4.2.4
 
@@ -253,6 +254,11 @@
 - **Changed** `Nette\PhpGenerator\Method::getBody()` returns `''` for an interface method; previously `null`, and the `abstract` keyword is now decided by the printer from the class kind (059a93b9)
 - **Changed** `Nette\PhpGenerator\Type::getType()` returns `'null'` for `null`; previously `null` (9a2d6a8f)
 - **Changed** `Nette\PhpGenerator\Dumper` now prints a comma after the last argument of a wrapped argument list; previously only between arguments (a50da77e)
+
+## 3.6.10
+
+- **Changed** `Nette\PhpGenerator\Dumper::format()` now throws `Nette\InvalidArgumentException` when a string key of the array passed to the `...?:` placeholder is not a valid identifier, which applies to arguments of attributes and, in series 4, to `Nette\PhpGenerator\Literal::new()` as well; previously the key was printed verbatim; also in 4.2.5 (3922ceda)
+- **Changed** `Nette\PhpGenerator\Printer` now prints code without converting it to Unicode NFC and without removing control characters, only line endings and surrounding whitespace are unified; previously classes and files, in series 4 bodies of functions, methods and closures, were normalized, including inserted names and strings; also in 4.2.5 (0040fafa)
 
 ## 3.6.9
 
