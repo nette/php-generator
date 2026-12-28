@@ -98,12 +98,29 @@ final class Helpers
 
 	public static function simplifyTaggedNames(string $code, ?PhpNamespace $namespace): string
 	{
-		return preg_replace_callback('~/\*\(([ncf])\*/([\w\x7f-\xff\\\\]++)~', function ($m) use ($namespace) {
-			[, $of, $name] = $m;
-			return $namespace
-				? $namespace->simplifyType($name, $of)
-				: $name;
-		}, $code);
+		if (strpos($code, '/*(') === false) {
+			return $code;
+		}
+
+		$code = '<?php ' . $code;
+		$res = '';
+		$start = strlen('<?php ');
+		$pos = 0;
+		foreach (token_get_all($code) as $token) { // the same text in a string is not a tag
+			$text = is_array($token) ? $token[1] : $token;
+			$pos += strlen($text);
+			if (
+				$token[0] === T_COMMENT
+				&& preg_match('~^/\*\(([ncf])\*/$~D', $text, $tag)
+				&& preg_match('~(?!\d)[\w\x7f-\xff\\\\]++~A', $code, $name, 0, $pos)
+			) {
+				$res .= substr($code, $start, $pos - strlen($text) - $start)
+					. ($namespace ? $namespace->simplifyType($name[0], $tag[1]) : $name[0]);
+				$start = $pos + strlen($name[0]);
+			}
+		}
+
+		return $res . substr($code, $start);
 	}
 
 
