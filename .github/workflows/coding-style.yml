@@ -7,10 +7,10 @@ jobs:
         name: Nette Code Checker
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v2
-            - uses: shivammathur/setup-php@v1
+            - uses: actions/checkout@v7
+            - uses: shivammathur/setup-php@v2
               with:
-                  php-version: 7.2
+                  php-version: 7.4
                   coverage: none
 
             - run: composer create-project nette/code-checker temp/code-checker ^3 --no-progress
@@ -21,11 +21,11 @@ jobs:
         name: Nette Coding Standard
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v2
-            - uses: shivammathur/setup-php@v1
+            - uses: actions/checkout@v7
+            - uses: shivammathur/setup-php@v2
               with:
-                  php-version: 8.0
+                  php-version: 8.1
                   coverage: none
 
-            - run: composer create-project nette/coding-standard temp/coding-standard ^3 --no-progress
+            - run: composer create-project nette/coding-standard temp/coding-standard 3.3.3 --no-progress # the last one with rules for PHP 7
             - run: php temp/coding-standard/ecs check
