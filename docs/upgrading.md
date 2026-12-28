@@ -1,5 +1,11 @@
 # Upgrading nette/php-generator
 
+## 4.2.6
+
+- **Changed** `Nette\PhpGenerator\Literal::new()` now throws `Nette\InvalidArgumentException` when `$class` is not a valid class name; previously any expression was printed verbatim; to create an object from an expression such as `$class`, use `new Nette\PhpGenerator\Literal('new $class(...?:)', [$args])` (0c15a4e6)
+- **Changed** `Nette\PhpGenerator\Printer` now leaves strings and inline HTML of the printed code untouched, only HEREDOC and NOWDOC are still indented as a whole, and converts only tabs used for indentation; previously lines of a multi-line string were indented with the surrounding code, tabs inside strings and comments were converted to the indentation of the printer as well and trailing spaces on lines of strings were removed (cadf65e7)
+- **Changed** `Nette\PhpGenerator\PhpFile::fromCode()` now keeps multi-line strings in bodies and expressions as they are written, which applies to `Nette\PhpGenerator\ClassType::fromCode()` and to bodies loaded by `Nette\PhpGenerator\ClassType::from()` as well; previously they were rewritten to a single line with `\n` (11bc972e)
+
 ## 4.2.5
 
 - **Changed** `Nette\PhpGenerator\Dumper::format()` now throws `Nette\InvalidArgumentException` when a string key of the array passed to the `...?:` placeholder is not a valid identifier, which applies to `Nette\PhpGenerator\Literal::new()` and arguments of attributes as well; previously the key was printed verbatim (2211be41)
