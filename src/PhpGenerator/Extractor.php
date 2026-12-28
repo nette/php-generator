@@ -69,7 +69,7 @@ final class Extractor
 		foreach ($nodeFinder->findInstanceOf($classNode, Node\Stmt\ClassMethod::class) as $methodNode) {
 			assert($methodNode instanceof Node\Stmt\ClassMethod);
 			if ($methodNode->stmts) {
-				$res[$methodNode->name->toString()] = $this->getReformattedContents($methodNode->stmts, 2);
+				$res[$methodNode->name->toString()] = $this->getReformattedBody($methodNode, 2);
 			}
 		}
 
@@ -84,22 +84,41 @@ final class Extractor
 		});
 		assert($functionNode instanceof Node\Stmt\Function_);
 
-		return $this->getReformattedContents($functionNode->stmts, 1);
+		return $this->getReformattedBody($functionNode, 1);
 	}
 
 
-	/** @param  Node[]  $statements */
-	private function getReformattedContents(array $statements, int $level): string
+	private function getReformattedBody(Node\FunctionLike $node, int $level): string
 	{
-		$body = $this->getNodeContents(...$statements);
-		$body = $this->performReplacements($body, $this->prepareReplacements($statements));
-		return Helpers::unindent($body, $level);
+		$statements = $node->getStmts();
+		if (!$statements) {
+			return '';
+		}
+
+		// everything between the braces, because statements do not cover the PHP tags around HTML
+		$start = strrpos($this->code, '{', $this->getNodeStartPos($statements[0]) - 1 - strlen($this->code)) + 1;
+		$start += strspn($this->code, " \t\n", $start);
+		return rtrim($this->getReformattedCode($statements, $start, $node->getEndFilePos() - 1, $level));
 	}
 
 
-	private function prepareReplacements(array $statements): array
+	private function getReformattedContents(Node $node, int $level): string
 	{
-		$start = $this->getNodeStartPos($statements[0]);
+		return $this->getReformattedCode([$node], $this->getNodeStartPos($node), $node->getEndFilePos(), $level);
+	}
+
+
+	/** @param  Node[]  $nodes */
+	private function getReformattedCode(array $nodes, int $start, int $end, int $level): string
+	{
+		$code = substr($this->code, $start, $end - $start + 1);
+		$code = $this->performReplacements($code, $this->prepareReplacements($nodes, $start));
+		return Helpers::unindent($code, $level);
+	}
+
+
+	private function prepareReplacements(array $statements, int $start): array
+	{
 		$replacements = [];
 		(new NodeFinder)->find($statements, function (Node $node) use (&$replacements, $start) {
 			if ($node instanceof Node\Name\FullyQualified) {
@@ -313,7 +332,7 @@ final class Extractor
 			$prop->setVisibility($this->toVisibility($node->flags));
 			$prop->setType($node->type ? $this->toPhp($node->type) : null);
 			if ($item->default) {
-				$prop->setValue(new Literal($this->getReformattedContents([$item->default], 1)));
+				$prop->setValue(new Literal($this->getReformattedContents($item->default, 1)));
 			}
 
 			$prop->setReadOnly(method_exists($node, 'isReadonly') && $node->isReadonly());
@@ -336,7 +355,7 @@ final class Extractor
 	private function addConstantToClass(ClassType $class, Node\Stmt\ClassConst $node): void
 	{
 		foreach ($node->consts as $item) {
-			$value = $this->getReformattedContents([$item->value], 1);
+			$value = $this->getReformattedContents($item->value, 1);
 			$const = $class->addConstant($item->name->toString(), new Literal($value));
 			$const->setVisibility($this->toVisibility($node->flags));
 			$const->setFinal(method_exists($node, 'isFinal') && $node->isFinal());
@@ -365,7 +384,7 @@ final class Extractor
 			foreach ($group->attrs as $attribute) {
 				$args = [];
 				foreach ($attribute->args as $arg) {
-					$value = new Literal($this->getReformattedContents([$arg->value], 0));
+					$value = new Literal($this->getReformattedContents($arg->value, 0));
 					if ($arg->name) {
 						$args[$arg->name->toString()] = $value;
 					} else {
@@ -396,7 +415,7 @@ final class Extractor
 			$param->setReference($item->byRef);
 			$function->setVariadic($item->variadic);
 			if ($item->default) {
-				$param->setDefaultValue(new Literal($this->getReformattedContents([$item->default], 2)));
+				$param->setDefaultValue(new Literal($this->getReformattedContents($item->default, 2)));
 			}
 
 			$this->addCommentAndAttributes($param, $item);
@@ -404,7 +423,7 @@ final class Extractor
 
 		$this->addCommentAndAttributes($function, $node);
 		if ($node->getStmts()) {
-			$function->setBody($this->getReformattedContents($node->getStmts(), 2));
+			$function->setBody($this->getReformattedBody($node, 2));
 		}
 	}
 
@@ -428,10 +447,10 @@ final class Extractor
 	}
 
 
-	private function getNodeContents(Node ...$nodes): string
+	private function getNodeContents(Node $node): string
 	{
-		$start = $this->getNodeStartPos($nodes[0]);
-		return substr($this->code, $start, end($nodes)->getEndFilePos() - $start + 1);
+		$start = $this->getNodeStartPos($node);
+		return substr($this->code, $start, $node->getEndFilePos() - $start + 1);
 	}
 
 
