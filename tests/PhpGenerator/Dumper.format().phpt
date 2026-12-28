@@ -23,6 +23,7 @@ Assert::same('func([1, 2])', $dumper->format('func(?)', [1, 2]));
 Assert::same('func(1, 2)', $dumper->format('func(...?)', [1, 2]));
 Assert::same('func(1, 2)', $dumper->format('func(...?)', [1, 'a' => 2]));
 Assert::same('func(1, a: 2)', $dumper->format('func(...?:)', [1, 'a' => 2])); // named args
+Assert::same('func(class: 1, žluť: 2)', $dumper->format('func(...?:)', ['class' => 1, 'žluť' => 2]));
 Assert::same('func(1, 2)', $dumper->format('func(?*)', [1, 2])); // old way
 
 $dumper->wrapLength = 100;
@@ -58,6 +59,11 @@ same(
 )',
 	$dumper->format('func(?*)', range(10, 36))
 );
+
+Assert::exception(function () {
+	$dumper = new Dumper;
+	$dumper->format('func(...?:)', ['a: 1); evil(); //' => 1]);
+}, Nette\InvalidArgumentException::class, "Value 'a: 1); evil(); //' is not valid argument name.");
 
 Assert::exception(function () {
 	$dumper = new Dumper;

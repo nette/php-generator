@@ -254,6 +254,10 @@ final class Dumper
 		$outInline = $outWrapped = '';
 
 		foreach ($var as $k => &$v) {
+			if ($named && !is_int($k) && !Helpers::isIdentifier($k)) {
+				throw new Nette\InvalidArgumentException("Value '$k' is not valid argument name.");
+			}
+
 			$k = !$named || is_int($k) ? '' : $k . ': ';
 			$outInline .= $outInline === '' ? '' : ', ';
 			$outInline .= $k . $this->dumpVar($v, [$var], 0, $column + strlen($outInline));
