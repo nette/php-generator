@@ -132,20 +132,32 @@ final class Extractor
 						Helpers::tagName($node->toCodeString(), $of),
 					];
 				}
-			} elseif ($node instanceof Node\Scalar\String_ || $node instanceof Node\Scalar\EncapsedStringPart) {
+			} elseif ($node instanceof Node\Scalar\String_) {
 				// multi-line strings => singleline
-				$token = $this->getNodeContents($node);
-				if (strpos($token, "\n") !== false) {
-					$quote = $node instanceof Node\Scalar\String_ ? '"' : '';
+				if (strpos($this->getNodeContents($node), "\n") !== false) {
 					$replacements[] = [
 						$node->getStartFilePos() - $start,
 						$node->getEndFilePos() - $start,
-						$quote . addcslashes($node->value, "\x00..\x1F") . $quote,
+						(new Dumper)->dump($node->value),
 					];
 				}
 			} elseif ($node instanceof Node\Scalar\Encapsed) {
+				$heredoc = $node->getAttribute('kind') === Node\Scalar\String_::KIND_HEREDOC;
+				foreach ($node->parts as $part) {
+					if (
+						$part instanceof Node\Scalar\EncapsedStringPart
+						&& ($heredoc || strpos($this->getNodeContents($part), "\n") !== false)
+					) {
+						$replacements[] = [
+							$part->getStartFilePos() - $start,
+							$part->getEndFilePos() - $start,
+							substr((new Dumper)->dump("\n" . $part->value), 3, -1), // new line enforces double quotes
+						];
+					}
+				}
+
 				// HEREDOC => "string"
-				if ($node->getAttribute('kind') === Node\Scalar\String_::KIND_HEREDOC) {
+				if ($heredoc) {
 					$replacements[] = [
 						$node->getStartFilePos() - $start,
 						$node->parts[0]->getStartFilePos() - $start - 1,
@@ -449,7 +461,7 @@ final class Extractor
 
 	private function getNodeContents(Node $node): string
 	{
-		$start = $this->getNodeStartPos($node);
+		$start = $node->getStartFilePos();
 		return substr($this->code, $start, $node->getEndFilePos() - $start + 1);
 	}
 
