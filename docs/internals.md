@@ -74,6 +74,13 @@ constructor splits an incoming FQN into namespace + short name.
 - **`self`/`parent`/`static` are keywords** (`Helpers::Keywords`), so both
   `resolveName` and `simplifyName` leave them untouched — which sets up the
   round-trip trap below.
+- **Some names exist only with their leading slash.** `\match` is a class name
+  (`class_alias()` can create one) while `match` is a keyword, `Namespace\Foo` is
+  read as relative to the current namespace, and `enum` before a word opens a
+  declaration (`use enum as Foo`). `Helpers::isKeyword` therefore refuses `match`
+  but not `\match`, and every place that shortens, prints or loads a name has to
+  keep the slash: `simplifyName`, `Printer::printUses`, `Printer::printAttributes`
+  and `Extractor::toClassName`.
 - **Case sensitivity mirrors PHP, not API consistency.** Methods, classes, and
   functions are keyed **case-insensitively** (lowercased keys in
   `Traits/MethodsAware` and `PhpNamespace`, `strcasecmp` for aliases);
