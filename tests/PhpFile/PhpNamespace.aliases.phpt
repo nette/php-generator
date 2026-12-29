@@ -263,3 +263,16 @@ test('names are not shortened to Namespace\...', function () {
 	Assert::same('\Bar\Namespace\Baz', $namespace->simplifyName('Bar\Namespace\Baz'));
 	Assert::same('Other', $namespace->simplifyName('Bar\Namespace\Other'));
 });
+
+
+test('imports from the namespace Namespace are printed with a leading slash', function () {
+	$namespace = new PhpNamespace('Foo');
+	$namespace->addUse('Namespace\Thing');
+	$namespace->addUse('Namespace\Order', 'Alias');
+	$namespace->addUse('NamespaceFoo\Bar');
+	$namespace->addUseConstant('Namespace\VALUE');
+	Assert::contains(
+		"use \\Namespace\\Order as Alias;\nuse \\Namespace\\Thing;\nuse NamespaceFoo\\Bar;\nuse const \\Namespace\\VALUE;\n",
+		(string) $namespace,
+	);
+});

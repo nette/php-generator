@@ -300,7 +300,8 @@ class Printer
 		][$of];
 		$uses = [];
 		foreach ($namespace->getUses($of) as $alias => $original) {
-			$name = Helpers::isKeyword($original, $of) || strtolower($original) === 'enum' // PHP takes 'enum as' for a declaration
+			$name = Helpers::isKeyword($original, $of)
+				|| preg_match('~^(enum$|namespace\\\)~Di', $original) // PHP takes 'enum as' for a declaration and namespace\ for the current one
 				? '\\' . $original
 				: $original;
 			$uses[] = Helpers::extractShortName($original) === $alias
