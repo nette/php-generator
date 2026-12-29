@@ -250,3 +250,16 @@ test('attributes named by reserved words', function () {
 	eval('#[\match] class ClassWithAttribute {}');
 	Assert::contains("#[\\match]\nclass", (string) Nette\PhpGenerator\ClassType::from('ClassWithAttribute'));
 });
+
+
+test('names are not shortened to Namespace\...', function () {
+	$namespace = new PhpNamespace('Foo');
+	Assert::same('\Foo\Namespace\Bar', $namespace->simplifyName('Foo\Namespace\Bar'));
+	Assert::same('\Foo\Namespace\f1', $namespace->simplifyName('Foo\Namespace\f1', $namespace::NameFunction));
+	Assert::same('NamespaceFoo\Bar', $namespace->simplifyName('Foo\NamespaceFoo\Bar'));
+
+	$namespace->addUse('Bar\Namespace');
+	$namespace->addUse('Bar\Namespace\Other');
+	Assert::same('\Bar\Namespace\Baz', $namespace->simplifyName('Bar\Namespace\Baz'));
+	Assert::same('Other', $namespace->simplifyName('Bar\Namespace\Other'));
+});

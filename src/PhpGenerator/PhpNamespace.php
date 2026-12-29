@@ -216,7 +216,9 @@ final class PhpNamespace
 
 		$name = ltrim($name, '\\');
 		$res = $this->shortenName($name, $of);
-		return Helpers::isKeyword($res, $of) ? '\\' . $name : $res;
+		return Helpers::isKeyword($res, $of) || stripos($res, 'namespace\\') === 0 // refers to the current namespace
+			? '\\' . $name
+			: $res;
 	}
 
 
