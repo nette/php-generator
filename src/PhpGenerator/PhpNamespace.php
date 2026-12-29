@@ -215,7 +215,14 @@ final class PhpNamespace
 		}
 
 		$name = ltrim($name, '\\');
+		$res = $this->shortenName($name, $of);
+		return Helpers::isKeyword($res, $of) ? '\\' . $name : $res;
+	}
 
+
+	/** @param  self::Name*  $of */
+	private function shortenName(string $name, string $of): string
+	{
 		if ($of !== self::NameNormal) {
 			foreach ($this->aliases[$of] as $alias => $original) {
 				if (strcasecmp($original, $name) === 0) {

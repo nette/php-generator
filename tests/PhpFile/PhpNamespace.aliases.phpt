@@ -177,3 +177,76 @@ test('functions and constants can be named by words reserved for types', functio
 		"Value 'match' is not valid class/function/constant name.",
 	);
 });
+
+
+test('reserved words are printed with a leading slash', function () {
+	$namespace = new PhpNamespace('');
+	Assert::same('\match', $namespace->simplifyName('\match'));
+	Assert::same('\match|int', $namespace->simplifyType('\match|int'));
+	Assert::same('\match', $namespace->simplifyName('\match', $namespace::NameConstant));
+	Assert::same('string', $namespace->simplifyName('\string', $namespace::NameFunction));
+
+	$namespace = new PhpNamespace('Foo');
+	Assert::same('\match', $namespace->simplifyName('\match'));
+	Assert::same('\Foo\match', $namespace->simplifyName('Foo\match'));
+	Assert::same('match\Bar', $namespace->simplifyName('Foo\match\Bar'));
+	Assert::same('\Foo\match', $namespace->simplifyName('Foo\match', $namespace::NameConstant));
+
+	$namespace->addUse('Bar\match');
+	$namespace->addUseConstant('Bar\list');
+	Assert::same('\Bar\match', $namespace->simplifyName('Bar\match'));
+	Assert::same('match\Foo', $namespace->simplifyName('Bar\match\Foo'));
+	Assert::same('\Bar\list', $namespace->simplifyName('Bar\list', $namespace::NameConstant));
+});
+
+
+test('classes named by reserved words can be loaded and printed', function () {
+	foreach (['', "namespace Foo;\n\n"] as $namespace) {
+		$code = "<?php\n\n$namespace" . <<<'XX'
+			use \enum as Foo;
+			use \list as Bar;
+			use function \enum as f1;
+			use const \enum as C1;
+			use const \list as Baz;
+
+			#[\print]
+			#[\int]
+			#[self]
+			class Demo extends \match implements \for
+			{
+				use \use;
+
+				public function get(\match $a): \match
+				{
+					return new \match(\for);
+				}
+			}
+
+			interface IDemo extends \for
+			{
+			}
+
+			enum EDemo implements \for
+			{
+			}
+
+			XX;
+
+		same($code, (string) Nette\PhpGenerator\PhpFile::fromCode($code));
+	}
+});
+
+
+test('attributes named by reserved words', function () {
+	$namespace = new PhpNamespace('Foo');
+	$class = $namespace->addClass('Demo');
+	foreach (['match', '\match', 'int', 'self', '\Bar\Baz', 'Foo\Baz'] as $name) {
+		$class->addAttribute($name);
+	}
+
+	Assert::same('match', $class->getAttributes()[1]->getName());
+	Assert::contains("#[\\match]\n#[\\match]\n#[\\int]\n#[self]\n#[\\Bar\\Baz]\n#[Baz]\nclass Demo", (string) $namespace);
+
+	eval('#[\match] class ClassWithAttribute {}');
+	Assert::contains("#[\\match]\nclass", (string) Nette\PhpGenerator\ClassType::from('ClassWithAttribute'));
+});

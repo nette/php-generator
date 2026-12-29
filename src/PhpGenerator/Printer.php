@@ -301,9 +301,12 @@ class Printer
 		][$of];
 		$uses = [];
 		foreach ($namespace->getUses($of) as $alias => $original) {
+			$name = Helpers::isKeyword($original, $of) || strtolower($original) === 'enum' // PHP takes 'enum as' for a declaration
+				? '\\' . $original
+				: $original;
 			$uses[] = Helpers::extractShortName($original) === $alias
-				? "use $prefix$original;\n"
-				: "use $prefix$original as $alias;\n";
+				? "use $prefix$name;\n"
+				: "use $prefix$name as $alias;\n";
 		}
 
 		return implode('', $uses);
@@ -460,7 +463,11 @@ class Printer
 		foreach ($attrs as $attr) {
 			$args = $this->dumper->format('...?:', $attr->getArguments());
 			$args = Helpers::simplifyTaggedNames($args, $this->namespace);
-			$items[] = $this->printType($attr->getName(), nullable: false) . ($args === '' ? '' : "($args)");
+			$name = $attr->getName();
+			$name = Helpers::isKeyword($name) && !Nette\Utils\Validators::isClassKeyword($name)
+				? '\\' . $name
+				: $this->printType($name, nullable: false);
+			$items[] = $name . ($args === '' ? '' : "($args)");
 			$inline = $inline && !str_contains($args, "\n");
 		}
 

@@ -15,14 +15,19 @@ use Nette;
  */
 final class Attribute
 {
+	private readonly string $name;
+
+
 	public function __construct(
-		private readonly string $name,
+		string $name,
 		/** @var mixed[] */
 		private readonly array $args,
 	) {
-		if (!Helpers::isNamespaceIdentifier($name)) {
+		if (!Helpers::isNamespaceIdentifier($name, allowLeadingSlash: true)) {
 			throw new Nette\InvalidArgumentException("Value '$name' is not valid attribute name.");
 		}
+
+		$this->name = ltrim($name, '\\');
 	}
 
 
