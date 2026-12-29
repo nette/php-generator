@@ -14,6 +14,16 @@ testException('validate() throws exception for readOnly without type', function 
 }, Nette\InvalidStateException::class, 'Property $foo: Read-only properties are only supported on typed property.');
 
 
+testException('validate() throws exception for readOnly with hooks', function () {
+	$param = (new PromotedParameter('foo'))
+		->setType('string')
+		->setReadOnly();
+	$param->addHook('get', '1');
+
+	$param->validate();
+}, Nette\InvalidStateException::class, 'Property $foo: Read-only property cannot have hooks.');
+
+
 test('validate() passes for readOnly with type', function () {
 	$param = (new PromotedParameter('foo'))
 		->setType('string')

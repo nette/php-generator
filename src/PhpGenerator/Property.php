@@ -123,6 +123,9 @@ final class Property
 		} elseif ($this->readOnly && $this->isInitialized()) {
 			throw new Nette\InvalidStateException("Property \$$this->name: Read-only property cannot have a default value.");
 
+		} elseif (($this->static || $this->readOnly) && $this->getHooks()) {
+			throw new Nette\InvalidStateException("Property \$$this->name: Static or read-only property cannot have hooks.");
+
 		} elseif ($this->abstract && $this->final) {
 			throw new Nette\InvalidStateException("Property \$$this->name cannot be abstract and final at the same time.");
 

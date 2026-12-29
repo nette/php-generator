@@ -187,6 +187,16 @@ final class ClassType extends ClassLike
 				throw new Nette\InvalidStateException("Method {$method->getName()}() cannot be abstract and private at the same time.");
 			}
 		}
+
+		if ($this->readOnly) {
+			$params = ($this->methods[Method::Constructor] ?? null)?->getParameters() ?? [];
+			$promoted = array_filter($params, fn($param) => $param instanceof PromotedParameter);
+			foreach ([...array_values($this->properties), ...array_values($promoted)] as $property) {
+				if ($property->getHooks()) {
+					throw new Nette\InvalidStateException("Property \${$property->getName()}: Read-only class cannot have properties with hooks.");
+				}
+			}
+		}
 	}
 
 

@@ -22,6 +22,9 @@ final class PromotedParameter extends Parameter
 	{
 		if ($this->readOnly && !$this->getType()) {
 			throw new Nette\InvalidStateException("Property \${$this->getName()}: Read-only properties are only supported on typed property.");
+
+		} elseif ($this->readOnly && $this->getHooks()) {
+			throw new Nette\InvalidStateException("Property \${$this->getName()}: Read-only property cannot have hooks.");
 		}
 	}
 

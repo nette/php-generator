@@ -30,3 +30,26 @@ Assert::exception(function () {
 	$class->addMethod('foo')->setAbstract()->setPrivate();
 	$class->validate();
 }, Nette\InvalidStateException::class, 'Method foo() cannot be abstract and private at the same time.');
+
+Assert::exception(function () {
+	$class = new ClassType('A');
+	$class->setReadOnly();
+	$class->addProperty('first')->setType('int')->addHook('get', '1');
+	$class->addMethod('__construct')->addParameter('first');
+	$class->validate();
+}, Nette\InvalidStateException::class, 'Property $first: Read-only class cannot have properties with hooks.');
+
+Assert::exception(function () {
+	$class = new ClassType('A');
+	$class->setReadOnly();
+	$class->addMethod('__construct')->addPromotedParameter('first')->setType('int')->addHook('get', '1');
+	$class->validate();
+}, Nette\InvalidStateException::class, 'Property $first: Read-only class cannot have properties with hooks.');
+
+Assert::noError(function () {
+	$class = new ClassType('A');
+	$class->setReadOnly();
+	$class->addProperty('first')->setType('int');
+	$class->addMethod('__construct')->addPromotedParameter('second')->setType('int');
+	$class->validate();
+});

@@ -30,6 +30,18 @@ Assert::exception(function () {
 	$property->validate();
 }, Nette\InvalidStateException::class, 'Property $a: Read-only property cannot have a default value.');
 
+Assert::exception(function () {
+	$property = new Property('a');
+	$property->setStatic()->addHook('get', '1');
+	$property->validate();
+}, Nette\InvalidStateException::class, 'Property $a: Static or read-only property cannot have hooks.');
+
+Assert::exception(function () {
+	$property = new Property('a');
+	$property->setType('int')->setReadOnly()->addHook('get', '1');
+	$property->validate();
+}, Nette\InvalidStateException::class, 'Property $a: Static or read-only property cannot have hooks.');
+
 // readonly property without a default value is fine
 $property = new Property('a');
 $property->setType('int')->setReadOnly();
