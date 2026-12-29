@@ -151,3 +151,29 @@ test('automatic alias generation for functions', function () {
 	$namespace->removeUse('c', $namespace::NameFunction);
 	Assert::same('\c', $namespace->simplifyName('c', $namespace::NameFunction));
 });
+
+
+test('functions and constants can be named by words reserved for types', function () {
+	$code = <<<'XX'
+		<?php
+
+		namespace Foo;
+
+		use function Bar\f1 as int;
+		use function string;
+		use const self;
+
+		class Demo
+		{
+		}
+
+		XX;
+
+	same($code, (string) Nette\PhpGenerator\PhpFile::fromCode($code));
+
+	Assert::exception(
+		fn() => (new PhpNamespace('Foo'))->addUseFunction('match'),
+		Nette\InvalidArgumentException::class,
+		"Value 'match' is not valid class/function/constant name.",
+	);
+});

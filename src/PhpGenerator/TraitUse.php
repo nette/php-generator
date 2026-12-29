@@ -24,7 +24,7 @@ final class TraitUse
 
 	public function __construct(string $name)
 	{
-		if (!Nette\PhpGenerator\Helpers::isNamespaceIdentifier($name, allowLeadingSlash: true)) {
+		if (!Helpers::isNamespaceIdentifier($name, allowLeadingSlash: true) || Helpers::isKeyword($name)) {
 			throw new Nette\InvalidArgumentException("Value '$name' is not valid trait name.");
 		}
 

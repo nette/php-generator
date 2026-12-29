@@ -90,6 +90,14 @@ Assert::exception(
 );
 
 Assert::exception(
+	fn() => $class->setExtends('match'),
+	Nette\InvalidArgumentException::class,
+	"Value 'match' is not valid class name.",
+);
+
+Assert::noError(fn() => $class->setExtends('Foo\match'));
+
+Assert::exception(
 	fn() => $class->setImplements(['A', '*']),
 	Nette\InvalidArgumentException::class,
 	"Value '*' is not valid class name.",
@@ -105,6 +113,12 @@ Assert::exception(
 	fn() => $class->addTrait('*'),
 	Nette\InvalidArgumentException::class,
 	"Value '*' is not valid trait name.",
+);
+
+Assert::exception(
+	fn() => $class->addTrait('match'),
+	Nette\InvalidArgumentException::class,
+	"Value 'match' is not valid trait name.",
 );
 
 

@@ -113,3 +113,18 @@ test('resolveName for functions in namespace', function () {
 	Assert::same('Bar\c', $namespace->resolveName('C', $namespace::NameFunction));
 	Assert::same('Bar\C\d', $namespace->resolveName('c\d', $namespace::NameFunction));
 });
+
+
+test('resolveName and reserved words', function () {
+	$namespace = new PhpNamespace('Foo');
+	Assert::same('int', $namespace->resolveName('int'));
+	Assert::same('int', $namespace->resolveName('\int'));
+	Assert::same('self', $namespace->resolveName('self'));
+	Assert::same('match', $namespace->resolveName('\match'));
+	Assert::same('null', $namespace->resolveName('null', $namespace::NameConstant));
+
+	$namespace->addUseFunction('Bar\f1', 'string');
+	Assert::same('Bar\f1', $namespace->resolveName('string', $namespace::NameFunction));
+	Assert::same('string', $namespace->resolveName('\string', $namespace::NameFunction));
+	Assert::same('string', $namespace->resolveName('string'));
+});

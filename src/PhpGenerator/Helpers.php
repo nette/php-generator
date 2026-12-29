@@ -20,10 +20,11 @@ final class Helpers
 
 	public const ReIdentifier = '[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*';
 
+	/** 1 = needs a leading slash to be a name, 2 = cannot be a class name, 3 = both */
 	public const Keywords = [
 		// class keywords
-		'bool' => 1, 'false' => 1, 'float' => 1, 'int' => 1, 'iterable' => 1, 'mixed' => 1, 'never' => 1, 'null' => 1,
-		'object' => 1, 'parent' => 1, 'self' => 1, 'string' => 1, 'true' => 1, 'void' => 1,
+		'bool' => 2, 'false' => 2, 'float' => 2, 'int' => 2, 'iterable' => 2, 'mixed' => 2, 'never' => 2, 'null' => 2,
+		'object' => 2, 'parent' => 2, 'self' => 2, 'string' => 2, 'true' => 2, 'void' => 2,
 
 		// PHP keywords
 		'__halt_compiler' => 1, 'abstract' => 1, 'and' => 1, 'array' => 1, 'as' => 1, 'break' => 1, 'callable' => 1,
@@ -34,9 +35,9 @@ final class Helpers
 		'if' => 1, 'implements' => 1, 'include' => 1, 'include_once' => 1, 'instanceof' => 1, 'insteadof' => 1,
 		'interface' => 1, 'isset' => 1, 'list' => 1, 'match' => 1, 'namespace' => 1, 'new' => 1, 'or' => 1, 'print' => 1,
 		'private' => 1, 'protected' => 1, 'public' => 1, 'readonly' => 1, 'require' => 1, 'require_once' => 1, 'return' => 1,
-		'static' => 1, 'switch' => 1, 'throw' => 1, 'trait' => 1, 'try' => 1, 'unset' => 1, 'use' => 1, 'var' => 1,
-		'while' => 1, 'xor' => 1, 'yield' => 1, '__CLASS__' => 1, '__DIR__' => 1, '__FILE__' => 1, '__FUNCTION__' => 1,
-		'__LINE__' => 1, '__METHOD__' => 1, '__NAMESPACE__' => 1, '__PROPERTY__' => 1, '__TRAIT__' => 1,
+		'static' => 3, 'switch' => 1, 'throw' => 1, 'trait' => 1, 'try' => 1, 'unset' => 1, 'use' => 1, 'var' => 1,
+		'while' => 1, 'xor' => 1, 'yield' => 1, '__class__' => 1, '__dir__' => 1, '__file__' => 1, '__function__' => 1,
+		'__line__' => 1, '__method__' => 1, '__namespace__' => 1, '__property__' => 1, '__trait__' => 1,
 	];
 
 	#[\Deprecated(since: '3.6.7')]
@@ -105,6 +106,18 @@ final class Helpers
 	{
 		$re = '#^' . ($allowLeadingSlash ? '\\\?' : '') . self::ReIdentifier . '(\\\\' . self::ReIdentifier . ')*$#D';
 		return is_string($value) && preg_match($re, $value);
+	}
+
+
+	/**
+	 * Checks whether the name is a reserved word. With a leading slash, only words that cannot be a class name are.
+	 * @param  PhpNamespace::Name*  $of
+	 */
+	public static function isKeyword(string $name, string $of = PhpNamespace::NameNormal): bool
+	{
+		$type = self::Keywords[strtolower(ltrim($name, '\\'))] ?? 0;
+		return (($type & 1) && $name[0] !== '\\')
+			|| (($type & 2) && $of === PhpNamespace::NameNormal);
 	}
 
 

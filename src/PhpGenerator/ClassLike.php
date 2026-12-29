@@ -110,7 +110,7 @@ abstract class ClassLike
 
 	public function setName(?string $name): static
 	{
-		if ($name !== null && (!Helpers::isIdentifier($name) || isset(Helpers::Keywords[strtolower($name)]))) {
+		if ($name !== null && (!Helpers::isIdentifier($name) || Helpers::isKeyword($name))) {
 			throw new Nette\InvalidArgumentException("Value '$name' is not valid class name.");
 		}
 
@@ -164,7 +164,7 @@ abstract class ClassLike
 	protected function validateNames(array $names): void
 	{
 		foreach ($names as $name) {
-			if (!Helpers::isNamespaceIdentifier($name, allowLeadingSlash: true)) {
+			if (!Helpers::isNamespaceIdentifier($name, allowLeadingSlash: true) || Helpers::isKeyword($name)) {
 				throw new Nette\InvalidArgumentException("Value '$name' is not valid class name.");
 			}
 		}
